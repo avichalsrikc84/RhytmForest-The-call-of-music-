@@ -1,0 +1,46 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --forest-dark: #0a1a0f;
+  --forest-mid: #1a3a1f;
+  --forest-light: #2d5a35;
+  --forest-glow: #4ade80;
+  --forest-gold: #fbbf24;
+  --forest-mist: rgba(180, 220, 180, 0.08);
+  --ui-glass: rgba(10, 26, 15, 0.7);
+  --ui-border: rgba(74, 222, 128, 0.2);
+  --text-primary: #e8f5e9;
+  --text-secondary: rgba(232, 245, 233, 0.6);
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a1a0f;
+  font-family: 'Inter', sans-serif;
+  color: var(--text-primary);
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ui-border); border-radius: 2px; }
+
+/* Selection */
+::selection { background: rgba(74, 222, 128, 0.3); }
+
+/* Global keyframes used by 3D HTML overlays */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- Dev-only model viewer for automated screenshots. Not part of the app build. -->
+<html>
+<head><meta charset="utf-8"><style>html,body{margin:0;background:#202a24;overflow:hidden}</style></head>
+<body>
+<script type="module">
+import * as THREE from 'three'
+import { GLTFLoader } from 'three-stdlib'
+
+const q = new URLSearchParams(location.search)
+const file = q.get('file'), clipName = q.get('clip'), T = +(q.get('t') || 0), view = q.get('view') || 'front'
+const renderer = new THREE.WebGLRenderer({ antialias: true })
+renderer.setSize(innerWidth, innerHeight)
+renderer.outputColorSpace = THREE.SRGBColorSpace
+document.body.appendChild(renderer.domElement)
+const scene = new THREE.Scene()
+scene.background = new THREE.Color('#5d6f66')
+scene.add(new THREE.HemisphereLight('#ffffff', '#445544', 1.6))
+const sun = new THREE.DirectionalLight('#ffffff', 2.2); sun.position.set(2, 4, 3); scene.add(sun)
+const camera = new THREE.PerspectiveCamera(+(q.get('fov') || 62), innerWidth / innerHeight, 0.01, 500)
+
+class SpecGloss {
+  name = 'KHR_materials_pbrSpecularGlossiness'
+  constructor(parser) { this.parser = parser }
+  extendMaterialParams(i, params) {
+    const ext = this.parser.json.materials?.[i]?.extensions?.[this.name]
+    if (!ext) return Promise.resolve()
+    const f = ext.diffuseFactor ?? [1, 1, 1, 1]
+    params.color = new THREE.Color().setRGB(f[0], f[1], f[2], THREE.LinearSRGBColorSpace)
+    params.metalness = 0; params.roughness = 0.6
+    return ext.diffuseTexture !== undefined ? this.parser.assignTexture(params, 'map', ext.diffuseTexture, THREE.SRGBColorSpace) : Promise.resolve()
+  }
+}
+const loader = new GLTFLoader()
+loader.register((p) => new SpecGloss(p))
+const gltf = await loader.loadAsync(file)
+const root = gltf.scene
+scene.add(root)
+const info = { clips: gltf.animations.map((a) => a.name + ' ' + a.duration.toFixed(2)) }
+const mixer = new THREE.AnimationMixer(root)
+if (clipName) {
+  const clip = gltf.animations.find((a) => a.name.endsWith(clipName))
+  if (clip) { const a = mixer.clipAction(clip); a.play(); mixer.setTime(T) }
+}
+root.updateMatrixWorld(true)
+// Hide helper meshes named like "Background"
+root.traverse((o) => { if (o.isMesh && /background/i.test(o.material?.name || '')) o.visible = !q.has('hidebg') ? o.visible : false })
+const box = new THREE.Box3()
+root.traverse((o) => { if (o.isMesh && o.visible) { o.frustumCulled = false; box.expandByObject(o) } })
+info.box = [box.min.toArray().map((v) => +v.toFixed(3)), box.max.toArray().map((v) => +v.toFixed(3))]
+const camNode = root.getObjectByName(q.get('camnode') || 'Camera')
+if (view === 'cam' && camNode) {
+  camNode.updateWorldMatrix(true, true)
+  const m = camNode.matrixWorld.clone()
+  // optional extra local rotation (degrees about Y) to match three's -Z look direction
+  const ry = +(q.get('ry') || 0) * Math.PI / 180, rx = +(q.get('rx') || 0) * Math.PI / 180
+  m.multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, 0, 'YXZ')))
+  m.decompose(camera.position, camera.quaternion, new THREE.Vector3())
+  info.cam = camera.position.toArray().map((v) => +v.toFixed(3))
+} else {
+  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3())
+  const az = +(q.get('az') || 0) * Math.PI / 180
+  const d = Math.max(s.x, s.y, s.z) * 1.6
+  camera.position.set(c.x + Math.sin(az) * d, c.y + s.y * 0.1, c.z + Math.cos(az) * d)
+  camera.lookAt(c)
+}
+renderer.render(scene, camera)
+window.__info = info
+window.__done = true
+</script>
+</body>
+</html>

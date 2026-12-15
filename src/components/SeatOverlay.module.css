@@ -1,0 +1,115 @@
+.prompt {
+  position: absolute;
+  top: 58%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: #ffe2b8;
+  background: rgba(20, 10, 4, 0.55);
+  border: 1px solid rgba(255, 170, 90, 0.35);
+  border-radius: 50px;
+  box-shadow: 0 0 24px rgba(255, 120, 40, 0.18);
+  pointer-events: none;
+  animation: promptIn 0.4s ease;
+}
+
+.prompt kbd,
+.keys kbd {
+  display: inline-block;
+  padding: 2px 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  color: #ffb066;
+  background: rgba(255, 140, 60, 0.1);
+  border: 1px solid rgba(255, 150, 70, 0.4);
+  border-radius: 5px;
+}
+
+@keyframes promptIn {
+  from { opacity: 0; transform: translate(-50%, 6px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ── Seated: quiet caption at the bottom ─────────────────────────── */
+.seated {
+  position: absolute;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  pointer-events: none;
+  animation: seatIn 1.6s ease 0.6s both;
+}
+
+@keyframes seatIn {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+
+.song {
+  max-width: 70vw;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1rem, 2.2vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #fff1dc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 22px rgba(255, 140, 50, 0.55), 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.artist {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: rgba(255, 230, 200, 0.6);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.keys {
+  display: flex;
+  gap: 18px;
+  margin-top: 10px;
+  font-size: 0.7rem;
+  color: rgba(255, 230, 200, 0.45);
+}
+
+.keys kbd { margin-right: 5px; }
+
+/* Small equaliser that moves only while music plays */
+.eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+  margin-bottom: 4px;
+}
+.eq span {
+  width: 3px;
+  height: 100%;
+  border-radius: 1px;
+  background: #ffb066;
+  transform-origin: bottom;
+  transform: scaleY(0.25);
+}
+.eq[data-playing='true'] span { animation: eq 1s ease-in-out infinite; }
+.eq[data-playing='true'] span:nth-child(2) { animation-delay: 0.2s; }
+.eq[data-playing='true'] span:nth-child(3) { animation-delay: 0.45s; }
+.eq[data-playing='true'] span:nth-child(4) { animation-delay: 0.1s; }
+
+@keyframes eq {
+  0%, 100% { transform: scaleY(0.25); }
+  50%      { transform: scaleY(1); }
+}

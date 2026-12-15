@@ -1,0 +1,551 @@
+{
+ "deer": {
+  "H": 2.221,
+  "stand": "Deer|Deer_Idle",
+  "feet": [
+   "_rootJoint",
+   "Root_01",
+   "LegFRDigit11_068",
+   "LegFRDigit11_end_069",
+   "LegFRDigit11_end_end_070",
+   "LegFRDigit11_end_end_end_0114",
+   "LegFLDigit11_076",
+   "LegFLDigit11_end_077",
+   "LegFLDigit11_end_end_078",
+   "LegFLDigit11_end_end_end_0115",
+   "LegBLDigit11_089",
+   "LegBLDigit11_end_090",
+   "LegBLDigit11_end_end_091",
+   "LegBLDigit11_end_end_end_0117",
+   "LegBRDigit11_096",
+   "LegBRDigit11_end_097",
+   "LegBRDigit11_end_end_098",
+   "LegBRDigit11_end_end_end_0118"
+  ],
+  "clips": {
+   "Deer|Deer_WalkFast_F": {
+    "v": 0.7772,
+    "dur": 1.125,
+    "how": "feet(18/18)"
+   }
+  }
+ },
+ "elk": {
+  "H": 2.4154,
+  "stand": "Stand_Breathing_01",
+  "feet": [
+   "_rootJoint",
+   "RigRoot_01",
+   "RigLBLegAnkle_06",
+   "RigRBLegAnkle_010",
+   "RigLFLegAnkle_018",
+   "RigRFLegAnkle_034"
+  ],
+  "clips": {
+   "WalkR": {
+    "v": 0.6768,
+    "dur": 1,
+    "how": "root"
+   },
+   "WalkL": {
+    "v": 0.6707,
+    "dur": 1,
+    "how": "root"
+   },
+   "Walk": {
+    "v": 0.6956,
+    "dur": 1,
+    "how": "root"
+   },
+   "TrotR": {
+    "v": 2.9429,
+    "dur": 0.6,
+    "how": "root"
+   },
+   "TrotL": {
+    "v": 2.9185,
+    "dur": 0.6,
+    "how": "root"
+   },
+   "Trot": {
+    "v": 3.2459,
+    "dur": 0.6,
+    "how": "root"
+   },
+   "SprintR": {
+    "v": 6.3776,
+    "dur": 0.333,
+    "how": "root"
+   },
+   "SprintL": {
+    "v": 6.3262,
+    "dur": 0.333,
+    "how": "root"
+   },
+   "Sprint": {
+    "v": 6.9555,
+    "dur": 0.333,
+    "how": "root"
+   },
+   "Sneak": {
+    "v": 0.2374,
+    "dur": 2.267,
+    "how": "root"
+   },
+   "SneakL": {
+    "v": 0.2416,
+    "dur": 2.267,
+    "how": "root"
+   },
+   "SneakR": {
+    "v": 0.2428,
+    "dur": 2.267,
+    "how": "root"
+   },
+   "WalkSlowL": {
+    "v": 0.6399,
+    "dur": 1.333,
+    "how": "root"
+   },
+   "WalkSlow": {
+    "v": 0.4869,
+    "dur": 1.333,
+    "how": "root"
+   },
+   "Run": {
+    "v": 5.2153,
+    "dur": 0.4,
+    "how": "root"
+   },
+   "RunL": {
+    "v": 4.661,
+    "dur": 0.4,
+    "how": "root"
+   },
+   "RunR": {
+    "v": 4.6736,
+    "dur": 0.4,
+    "how": "root"
+   }
+  }
+ },
+ "doe": {
+  "H": 1.6933,
+  "stand": "Stand_Breathing_01",
+  "feet": [
+   "_rootJoint",
+   "RigRoot_01"
+  ],
+  "clips": {
+   "WalkR": {
+    "v": 0.9653,
+    "dur": 1,
+    "how": "root"
+   },
+   "WalkL": {
+    "v": 0.9567,
+    "dur": 1,
+    "how": "root"
+   },
+   "Walk": {
+    "v": 0.9921,
+    "dur": 1,
+    "how": "root"
+   },
+   "TrotR": {
+    "v": 4.1977,
+    "dur": 0.6,
+    "how": "root"
+   },
+   "TrotL": {
+    "v": 4.1629,
+    "dur": 0.6,
+    "how": "root"
+   },
+   "Trot": {
+    "v": 4.63,
+    "dur": 0.6,
+    "how": "root"
+   },
+   "SprintR": {
+    "v": 9.0971,
+    "dur": 0.333,
+    "how": "root"
+   },
+   "SprintL": {
+    "v": 9.0238,
+    "dur": 0.333,
+    "how": "root"
+   },
+   "Sprint": {
+    "v": 9.9213,
+    "dur": 0.333,
+    "how": "root"
+   },
+   "Sneak": {
+    "v": 0.3386,
+    "dur": 2.267,
+    "how": "root"
+   },
+   "SneakL": {
+    "v": 0.3446,
+    "dur": 2.267,
+    "how": "root"
+   },
+   "SneakR": {
+    "v": 0.3464,
+    "dur": 2.267,
+    "how": "root"
+   },
+   "WalkSlowL": {
+    "v": 0.9128,
+    "dur": 1.333,
+    "how": "root"
+   },
+   "WalkSlow": {
+    "v": 0.6945,
+    "dur": 1.333,
+    "how": "root"
+   },
+   "Run": {
+    "v": 7.4392,
+    "dur": 0.4,
+    "how": "root"
+   },
+   "RunL": {
+    "v": 6.6485,
+    "dur": 0.4,
+    "how": "root"
+   },
+   "RunR": {
+    "v": 6.6664,
+    "dur": 0.4,
+    "how": "root"
+   }
+  }
+ },
+ "bear": {
+  "H": 1.7643,
+  "stand": "Stand_Breathing_01",
+  "feet": [
+   "_rootJoint",
+   "RigRoot_01",
+   "RigLBLegDigit11_06",
+   "RigRBLegDigit11_010",
+   "RigLFLegDigit11_018",
+   "RigRFLegDigit11_033"
+  ],
+  "clips": {
+   "Run": {
+    "v": 4.6503,
+    "dur": 0.533,
+    "how": "root"
+   },
+   "Loco_RunL": {
+    "v": 4.8249,
+    "dur": 0.533,
+    "how": "root"
+   },
+   "RunR": {
+    "v": 4.7369,
+    "dur": 0.533,
+    "how": "root"
+   },
+   "Sneak": {
+    "v": 0.1163,
+    "dur": 5.333,
+    "how": "root"
+   },
+   "SneakL": {
+    "v": 0.1638,
+    "dur": 5.333,
+    "how": "root"
+   },
+   "SneakR": {
+    "v": 0.1457,
+    "dur": 5.333,
+    "how": "root"
+   },
+   "Trot": {
+    "v": 2.7899,
+    "dur": 0.667,
+    "how": "root"
+   },
+   "SprintR": {
+    "v": 7.9683,
+    "dur": 0.467,
+    "how": "root"
+   },
+   "SprintL": {
+    "v": 7.9464,
+    "dur": 0.467,
+    "how": "root"
+   },
+   "Sprint": {
+    "v": 7.9746,
+    "dur": 0.467,
+    "how": "root"
+   },
+   "TrotL": {
+    "v": 3.0788,
+    "dur": 0.667,
+    "how": "root"
+   },
+   "TrotR": {
+    "v": 2.9619,
+    "dur": 0.667,
+    "how": "root"
+   },
+   "Walk": {
+    "v": 0.5952,
+    "dur": 1.667,
+    "how": "root"
+   },
+   "WalkL": {
+    "v": 0.6931,
+    "dur": 1.667,
+    "how": "root"
+   },
+   "WalkR": {
+    "v": 0.643,
+    "dur": 1.667,
+    "how": "root"
+   },
+   "WalkSlowR": {
+    "v": 0.3245,
+    "dur": 2.667,
+    "how": "root"
+   },
+   "WalkSlowL": {
+    "v": 0.3483,
+    "dur": 2.667,
+    "how": "root"
+   },
+   "WalkSlow": {
+    "v": 0.279,
+    "dur": 2.667,
+    "how": "root"
+   }
+  }
+ },
+ "wolf": {
+  "H": 1.3459,
+  "stand": "Wolf|Wolf_Howl",
+  "feet": [
+   "_rootJoint",
+   "Root_01",
+   "LegFRDigit11_070",
+   "LegFRDigit11_end_071",
+   "LegFRDigit11_end_end_072",
+   "LegFRDigit11_end_end_end_0117",
+   "LegFLDigit11_078",
+   "LegFLDigit11_end_079",
+   "LegFLDigit11_end_end_080",
+   "LegFLDigit11_end_end_end_0118",
+   "LegBLDigit11_091",
+   "LegBLDigit11_end_092",
+   "LegBLDigit11_end_end_093",
+   "LegBLDigit11_end_end_end_0120",
+   "LegBRDigit11_098",
+   "LegBRDigit11_end_099",
+   "LegBRDigit11_end_end_0100",
+   "LegBRDigit11_end_end_end_0121"
+  ],
+  "clips": {
+   "Wolf|Wolf_WalkFast_F": {
+    "v": 1.3686,
+    "dur": 0.958,
+    "how": "feet(18/18)"
+   }
+  }
+ },
+ "boar": {
+  "H": 1.1054,
+  "stand": "Boar|Boar_Idle",
+  "feet": [
+   "_rootJoint",
+   "Root_01",
+   "LegFRDigit11_end_end_end_0129",
+   "LegFLDigit11_end_end_end_0130",
+   "LegBLDigit11_end_end_end_0132",
+   "LegBRDigit11_end_end_end_0133"
+  ],
+  "clips": {
+   "Boar|Boar_WalkFast_F": {
+    "v": 2.1128,
+    "dur": 0.667,
+    "how": "feet(6/6)"
+   }
+  }
+ },
+ "moose": {
+  "H": 2.7288,
+  "stand": "Moose|Moose_Idle",
+  "feet": [
+   "_rootJoint",
+   "Root_02",
+   "LegFLDigit11_078",
+   "LegFLDigit11_end_079",
+   "LegFLDigit11_end_end_080",
+   "LegFLDigit11_end_end_end_0124",
+   "LegFRDigit11_086",
+   "LegFRDigit11_end_087",
+   "LegFRDigit11_end_end_088",
+   "LegFRDigit11_end_end_end_00",
+   "LegBLDigit11_097",
+   "LegBLDigit11_end_098",
+   "LegBLDigit11_end_end_099",
+   "LegBLDigit11_end_end_end_0125",
+   "LegBRDigit11_0104",
+   "LegBRDigit11_end_0105",
+   "LegBRDigit11_end_end_0106",
+   "LegBRDigit11_end_end_end_0126"
+  ],
+  "clips": {
+   "Moose|Moose_WalkFast_F": {
+    "v": 1.0194,
+    "dur": 1,
+    "how": "feet(18/18)"
+   }
+  }
+ },
+ "pheasant": {
+  "H": 0.5358,
+  "stand": "Pheasant|Pheasant_Idle",
+  "feet": [
+   "_rootJoint",
+   "Root_02",
+   "LegRDigit22_0113",
+   "LegRDigit22_end_0114",
+   "LegRDigit22_end_end_0115",
+   "LegRDigit22_end_end_end_0116",
+   "LegRDigit22_end_end_end_end_0183",
+   "LegRDigit12_0118",
+   "LegRDigit12_end_0120",
+   "LegRDigit12_end_end_0121",
+   "LegRDigit12_end_end_end_0122",
+   "LegRDigit12_end_end_end_end_0184",
+   "LegRDigit32_0124",
+   "LegRDigit32_end_0125",
+   "LegRDigit32_end_end_0126",
+   "LegRDigit32_end_end_end_0127",
+   "LegRDigit32_end_end_end_end_0185",
+   "LegRDigit41_end_end_end_end_0186",
+   "LegLDigit22_0147",
+   "LegLDigit22_end_0148",
+   "LegLDigit22_end_end_0149",
+   "LegLDigit22_end_end_end_0150",
+   "LegLDigit22_end_end_end_end_0189",
+   "LegLDigit41_end_end_end_end_0190",
+   "LegLDigit32_0156",
+   "LegLDigit32_end_0157",
+   "LegLDigit32_end_end_0158",
+   "LegLDigit32_end_end_end_0159",
+   "LegLDigit32_end_end_end_end_0191",
+   "LegLDigit12_0161",
+   "LegLDigit12_end_0162",
+   "LegLDigit12_end_end_0163",
+   "LegLDigit12_end_end_end_0164",
+   "LegLDigit12_end_end_end_end_0192"
+  ],
+  "clips": {
+   "Pheasant|Pheasant_WalkGrazing": {
+    "v": 0.372,
+    "dur": 8.333,
+    "how": "feet(26/34)"
+   }
+  }
+ },
+ "fox": {
+  "H": 0.7825,
+  "stand": "Fox|Fox_Stand",
+  "feet": [
+   "_rootJoint",
+   "Root_01",
+   "LegFRDigit11_070",
+   "LegFRDigit11_end_071",
+   "LegFRDigit11_end_end_072",
+   "LegFRDigit11_end_end_end_0117",
+   "LegFLDigit11_078",
+   "LegFLDigit11_end_079",
+   "LegFLDigit11_end_end_080",
+   "LegFLDigit11_end_end_end_0118",
+   "LegBLDigit11_091",
+   "LegBLDigit11_end_092",
+   "LegBLDigit11_end_end_093",
+   "LegBLDigit11_end_end_end_0120",
+   "LegBRDigit11_098",
+   "LegBRDigit11_end_099",
+   "LegBRDigit11_end_end_0100",
+   "LegBRDigit11_end_end_end_0121"
+  ],
+  "clips": {
+   "Fox|Fox_WalkFast_F": {
+    "v": 1.5678,
+    "dur": 0.917,
+    "how": "feet(18/18)"
+   }
+  }
+ },
+ "rabbit": {
+  "H": 0.3035,
+  "stand": "Rabbit|Rabbit_Idle",
+  "feet": [
+   "NeckFix2_end_end_end_094"
+  ],
+  "clips": {
+   "Rabbit|Rabbit_WalkSlow_F": {
+    "v": 0.6918,
+    "dur": 1.042,
+    "how": "feet(1/1)"
+   }
+  }
+ },
+ "goose": {
+  "H": 0.6458,
+  "stand": "Goose|Goose_Idle",
+  "feet": [
+   "_rootJoint",
+   "Root_02",
+   "LegRDigit22_0107",
+   "LegRDigit22_end_0108",
+   "LegRDigit22_end_end_0109",
+   "LegRDigit22_end_end_end_0110",
+   "LegRDigit22_end_end_end_end_0176",
+   "LegRDigit12_0112",
+   "LegRDigit12_end_0113",
+   "LegRDigit12_end_end_0114",
+   "LegRDigit12_end_end_end_0115",
+   "LegRDigit12_end_end_end_end_0177",
+   "LegRDigit32_0117",
+   "LegRDigit32_end_0118",
+   "LegRDigit32_end_end_0120",
+   "LegRDigit32_end_end_end_0121",
+   "LegRDigit32_end_end_end_end_0178",
+   "LegRDigit41_end_end_end_end_0179",
+   "LegLDigit22_0139",
+   "LegLDigit22_end_0119",
+   "LegLDigit22_end_end_0141",
+   "LegLDigit22_end_end_end_0142",
+   "LegLDigit22_end_end_end_end_0181",
+   "LegLDigit41_end_end_end_end_0182",
+   "LegLDigit32_0148",
+   "LegLDigit32_end_0149",
+   "LegLDigit32_end_end_0150",
+   "LegLDigit32_end_end_end_0151",
+   "LegLDigit32_end_end_end_end_0183",
+   "LegLDigit12_0153",
+   "LegLDigit12_end_0154",
+   "LegLDigit12_end_end_0155",
+   "LegLDigit12_end_end_end_0156",
+   "LegLDigit12_end_end_end_end_0184"
+  ],
+  "clips": {
+   "Goose|Goose_WalkGrazing": {
+    "v": 0.4723,
+    "dur": 10,
+    "how": "feet(34/34)"
+   }
+  }
+ }
+}

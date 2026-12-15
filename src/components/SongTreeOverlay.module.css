@@ -1,0 +1,38 @@
+.name {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sep {
+  opacity: 0.4;
+}
+
+.toast {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  max-width: 70vw;
+  padding: 10px 22px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  color: #e8f5e9;
+  text-align: center;
+  background: rgba(6, 14, 8, 0.7);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  border-radius: 50px;
+  box-shadow: 0 0 24px rgba(74, 222, 128, 0.15);
+  pointer-events: none;
+  animation: toast 2.8s ease forwards;
+}
+
+@keyframes toast {
+  0%   { opacity: 0; transform: translate(-50%, -8px); }
+  10%  { opacity: 1; transform: translate(-50%, 0); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}

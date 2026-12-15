@@ -1,0 +1,235 @@
+.toggleBtn {
+  position: absolute;
+  bottom: 32px;
+  left: 24px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(10, 26, 15, 0.8);
+  border: 1px solid;
+  border-radius: 50px;
+  padding: 10px 20px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.toggleBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+.toggleIcon {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.5); }
+}
+
+.panel {
+  position: absolute;
+  left: 24px;
+  bottom: 80px;
+  z-index: 15;
+  width: 300px;
+  background: rgba(8, 20, 12, 0.92);
+  border: 1px solid rgba(74, 222, 128, 0.15);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(74, 222, 128, 0.05);
+  transform: translateY(20px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+
+.panel.open {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: all;
+}
+
+.panelHeader {
+  margin-bottom: 16px;
+}
+
+.panelTitle {
+  display: block;
+  font-family: 'Cinzel', serif;
+  font-size: 0.9rem;
+  color: #e8f5e9;
+  letter-spacing: 0.08em;
+}
+
+.panelSub {
+  display: block;
+  font-size: 0.68rem;
+  color: rgba(232, 245, 233, 0.4);
+  margin-top: 4px;
+}
+
+.zoneGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zoneCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+  overflow: hidden;
+  flex-wrap: nowrap;
+}
+
+.zoneCard:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: var(--zone-color);
+  transform: translateX(2px);
+}
+
+.zoneCard.activeCard {
+  border-color: var(--zone-color);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.activeGlow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  opacity: 0.9;
+}
+
+.cardIcon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.cardLabel {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #e8f5e9;
+  min-width: 100px;
+  flex-shrink: 0;
+}
+
+.cardGenres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.genreTag {
+  font-size: 0.6rem;
+  padding: 2px 6px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 3px;
+  color: rgba(232, 245, 233, 0.5);
+  white-space: nowrap;
+}
+
+.divider {
+  height: 1px;
+  background: rgba(74, 222, 128, 0.1);
+  margin: 14px 0;
+}
+
+.energySection,
+.lanternSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sectionTitle {
+  font-size: 0.72rem;
+  color: rgba(232, 245, 233, 0.5);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.energySteps {
+  display: flex;
+  gap: 6px;
+}
+
+.energyStep {
+  flex: 1;
+  padding: 7px 4px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  color: rgba(232, 245, 233, 0.5);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.energyStep:hover {
+  background: rgba(74, 222, 128, 0.1);
+  border-color: rgba(74, 222, 128, 0.3);
+  color: #4ade80;
+}
+
+.energyStep.activeStep {
+  background: rgba(74, 222, 128, 0.15);
+  border-color: #4ade80;
+  color: #4ade80;
+}
+
+.colorPicker {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.colorDot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s;
+}
+
+.colorDot:hover {
+  transform: scale(1.3);
+  border-color: rgba(255,255,255,0.5);
+}
+.tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+.tabs button {
+  flex: 1;
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(232, 245, 233, 0.6);
+  font: 500 0.75rem Inter, sans-serif;
+  cursor: pointer;
+}
+.tabs button.tabOn { border-color: #4ade80; color: #4ade80; background: rgba(74, 222, 128, 0.12); }

@@ -1,0 +1,8 @@
+Ambient recordings from Wikimedia Commons
+
+day_birds.ogg: "Birdsong morning 01.ogg" by Matutinho, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Birdsong_morning_01.ogg
+day_ambience.ogg: "20090610 0 ambience.ogg" by nille, Public domain — https://commons.wikimedia.org/wiki/File:20090610_0_ambience.ogg
+night_crickets.oga: "Cricket Gryllus bimaculatus Chirps.oga" by Rickjpelleg, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Cricket_Gryllus_bimaculatus_Chirps.oga
+night_cricket_field.ogg: "Field cricket unedited.ogg" by Thatcher, CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Field_cricket_unedited.ogg
+owl.mp3: "Strix aluco - Tawny Owl XC500918.mp3" by Alvaro Ortiz Troncoso, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Strix_aluco_-_Tawny_Owl_XC500918.mp3
+campfire.ogg: "Campfire sound ambience.ogg" by Glaneur de sons, CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Campfire_sound_ambience.ogg

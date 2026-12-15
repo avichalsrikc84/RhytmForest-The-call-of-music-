@@ -1,0 +1,18 @@
+Amma's pond: models from Sketchfab (textures shrunk and converted to WebP for the game; swans simplified)
+
+pond_scan.glb   "La Mare aux Sangliers" by norgeotloic
+                https://sketchfab.com/3d-models/bdc814c85fd949b980c34df23e542d5d   CC BY 4.0
+koi.glb         "Koi Fish" by 7plus
+                https://sketchfab.com/3d-models/koi-fish-236859b809984f52b70c94fd040b9c59   CC BY 4.0
+swan_white.glb  "Trumpeter Swan (NHMW-ZOO-VS-75374)" by NHMWien (Natural History Museum Vienna)
+                https://sketchfab.com/3d-models/011e7257e0054457bf5fbd7a71a277cf   CC BY-NC 4.0
+swan_black.glb  "Black Swan (NHMW-ZOO-VS-63420)" by NHMWien (Natural History Museum Vienna)
+                https://sketchfab.com/3d-models/c6259ae5a9d34d99b9fa337d90694fab   CC BY-NC 4.0
+goose.glb       "GOOSE - Realistic 3D Model (DEMO FREE)" by WildMesh_3D
+                https://sketchfab.com/3d-models/0f5568c57ed84f02a5cc790ba16f5abc   CC BY-NC 4.0
+lily.glb        "Lake Lily Med" by Valery.Li
+                https://sketchfab.com/3d-models/e0a4bb88649d458793ec83aafcfe9915   CC BY 4.0
+pond_weed.glb   "Pond Weed" by Valery.Li
+                https://sketchfab.com/3d-models/b34ed521c5bb45ca9191b6213e1830d6   CC BY 4.0
+
+CC BY-NC models may not be used commercially. Replace them before selling the game.

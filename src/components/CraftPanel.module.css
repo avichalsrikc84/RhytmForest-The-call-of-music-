@@ -1,0 +1,47 @@
+.backdrop {
+  position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: center; justify-content: center;
+}
+.panel {
+  width: min(720px, 94vw); max-height: 86vh; display: flex; flex-direction: column;
+  padding: 1.1rem 1.4rem 0.8rem;
+  background: linear-gradient(180deg, #2b1a0e, #1d120a);
+  border: 1px solid rgba(255, 170, 90, 0.35); border-radius: 14px;
+  color: #f2e0c8; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+}
+.head { display: flex; align-items: baseline; gap: 1rem; }
+.head h2 { margin: 0; font-family: 'Cinzel', serif; letter-spacing: 0.12em; color: #ffc27a; font-size: 1.2rem; }
+.meta { flex: 1; color: #c9a37a; font-size: 0.8rem; }
+.close {
+  width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+  background: transparent; border: 1px solid rgba(255, 200, 150, 0.35); color: #f2e0c8; font-size: 1.2rem;
+}
+.tabs { display: flex; gap: 0.4rem; margin: 0.8rem 0 0.4rem; }
+.tabs button {
+  padding: 0.35rem 0.9rem; border-radius: 999px; cursor: pointer;
+  background: transparent; color: #dcb98e; border: 1px solid rgba(255, 190, 120, 0.25);
+}
+.tabs .tabOn { background: rgba(255, 180, 100, 0.16); color: #ffd9a8; border-color: rgba(255, 190, 120, 0.6); }
+.list { overflow-y: auto; padding-right: 0.3rem; }
+.list h4 { margin: 0.8rem 0 0.2rem; color: #e8b880; font-family: 'Cinzel', serif; letter-spacing: 0.1em; font-size: 0.85rem; }
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 0.55rem 0.2rem; border-bottom: 1px solid rgba(255, 200, 150, 0.08);
+}
+.row > div:first-child { display: flex; flex-direction: column; gap: 0.15rem; }
+.row small { color: #b8946c; font-size: 0.76rem; }
+.cost { display: flex; flex-wrap: wrap; gap: 0.35rem 0.7rem; font-size: 0.76rem; }
+.have { color: #a8d49a; }
+.need { color: #d98a7a; }
+.btns { display: flex; gap: 0.4rem; flex: none; }
+.btns button, .row select {
+  padding: 0.35rem 0.9rem; border-radius: 8px; cursor: pointer;
+  background: rgba(255, 180, 100, 0.18); color: #ffe2bc; border: 1px solid rgba(255, 190, 120, 0.45);
+}
+.row select { background: #2a1a0e; }
+.btns button:disabled { opacity: 0.4; cursor: default; }
+.done { color: #a8d49a; font-size: 0.85rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.chips span { padding: 0.35rem 0.8rem; border-radius: 999px; background: rgba(255, 200, 150, 0.1); }
+.empty { color: #b8946c; font-style: italic; text-align: center; margin: 2rem 0; }
+.foot { margin-top: 0.7rem; color: #9c7c58; font-size: 0.75rem; }

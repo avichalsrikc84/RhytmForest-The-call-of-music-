@@ -1,0 +1,176 @@
+/* ── Day bed: wake-up screen ─────────────────────────────────────────────── */
+.bed {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 12vh;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.55) 100%);
+  transition: opacity 1.2s ease;
+  pointer-events: auto;
+}
+.bedGone { opacity: 0; pointer-events: none; }
+.bedCard {
+  display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+  padding: 1.4rem 2.2rem;
+  background: rgba(10, 16, 12, 0.55);
+  border: 1px solid rgba(160, 216, 176, 0.25);
+  border-radius: 14px;
+  text-align: center;
+}
+.bedText { margin: 0; font-family: 'Cinzel', serif; letter-spacing: 0.06em; color: #e4efe6; font-size: 1.05rem; }
+.bedSub { margin: 0; color: #9fb8a6; font-size: 0.85rem; }
+.wake {
+  margin-top: 0.4rem;
+  padding: 0.7rem 2.6rem;
+  font-family: 'Cinzel', serif; font-size: 1.05rem; letter-spacing: 0.14em;
+  color: #0b140e; background: linear-gradient(180deg, #bfe8c9, #7cc792);
+  border: none; border-radius: 999px; cursor: pointer;
+  box-shadow: 0 0 24px rgba(124, 199, 146, 0.35);
+}
+.wake:hover { filter: brightness(1.08); }
+.wake:disabled { opacity: 0.6; cursor: default; }
+.bedKey { color: #7f9887; font-size: 0.75rem; }
+
+/* ── Banners ─────────────────────────────────────────────────────────────── */
+.banner {
+  position: fixed; left: 50%; top: 22vh; transform: translateX(-50%);
+  z-index: 45; text-align: center; pointer-events: none;
+  padding: 1.2rem 2.4rem; border-radius: 10px;
+  max-width: min(720px, 90vw);
+}
+.banner h2 { margin: 0 0 0.5rem; font-family: 'Cinzel', serif; letter-spacing: 0.18em; text-transform: uppercase; }
+.banner p { margin: 0.25rem 0; font-size: 0.98rem; }
+.danger {
+  background: rgba(20, 0, 0, 0.78);
+  border: 1px solid rgba(255, 60, 40, 0.6);
+  color: #ffd9d2;
+  box-shadow: 0 0 60px rgba(255, 30, 10, 0.35);
+  animation: jolt 0.5s ease-out, fadeOut 1s ease-in 7s forwards;
+}
+.danger h2 { color: #ff4a32; font-size: 2rem; text-shadow: 0 0 18px rgba(255, 40, 20, 0.8); }
+.safe {
+  background: rgba(6, 18, 10, 0.72);
+  border: 1px solid rgba(140, 220, 160, 0.45);
+  color: #dff3e4;
+  animation: rise 0.8s ease-out, fadeOut 1s ease-in 7s forwards;
+}
+.safe h2 { color: #9fe0b0; font-size: 1.5rem; }
+
+@keyframes jolt {
+  0% { transform: translateX(-50%) scale(1.25); opacity: 0; filter: blur(4px); }
+  20% { transform: translateX(calc(-50% + 8px)) scale(1.02); opacity: 1; filter: none; }
+  35% { transform: translateX(calc(-50% - 7px)); }
+  50% { transform: translateX(calc(-50% + 5px)); }
+  70% { transform: translateX(calc(-50% - 3px)); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes rise { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; } }
+
+/* ── Status line and chant hint ──────────────────────────────────────────── */
+.status {
+  position: fixed; left: 50%; top: 4.6rem; transform: translateX(-50%);
+  z-index: 30; pointer-events: none;
+  padding: 0.45rem 1.1rem; border-radius: 999px;
+  background: rgba(12, 4, 4, 0.6); border: 1px solid rgba(255, 90, 70, 0.3);
+  color: #f3d3cc; font-size: 0.9rem; white-space: nowrap;
+}
+.statusHot {
+  color: #fff; border-color: rgba(255, 60, 40, 0.8); background: rgba(70, 0, 0, 0.7);
+  animation: pulse 0.9s ease-in-out infinite;
+}
+@keyframes pulse { 50% { box-shadow: 0 0 22px rgba(255, 40, 20, 0.7); } }
+.chantHint {
+  position: fixed; right: 1.6rem; bottom: 9.5rem; z-index: 30; pointer-events: none;
+  color: #e8c8c0; font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 8px;
+  background: rgba(20, 6, 6, 0.55); border: 1px solid rgba(255, 120, 90, 0.25);
+}
+.chantHint b {
+  display: inline-block; min-width: 1.4em; text-align: center; margin: 0 0.2em;
+  border: 1px solid rgba(255, 200, 180, 0.6); border-radius: 4px; padding: 0 0.3em;
+}
+
+/* ── Chant meter ─────────────────────────────────────────────────────────── */
+.chant {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 35; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+  color: #ffe9c8; font-family: 'Cinzel', serif; letter-spacing: 0.1em; font-size: 0.9rem;
+  text-shadow: 0 0 10px rgba(255, 200, 120, 0.7);
+}
+.ring { width: 110px; height: 110px; transform: rotate(-90deg); }
+.ringBg { fill: none; stroke: rgba(255, 230, 190, 0.18); stroke-width: 5; }
+.ringFg {
+  fill: none; stroke: #ffd890; stroke-width: 5; stroke-linecap: round;
+  stroke-dasharray: 276.5; transition: stroke-dashoffset 0.08s linear;
+  filter: drop-shadow(0 0 6px rgba(255, 200, 120, 0.9));
+}
+
+/* ── Caught: it feeds (6 s: three bites, then the dark) ───────────────────── */
+.caught { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+/* A red flash on every bite, and blood closing in from the edges */
+.blood {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(120, 0, 0, 0) 20%, rgba(110, 0, 0, 0.9) 75%, rgba(40, 0, 0, 1) 100%);
+  animation: bloodIn 6s forwards, bites 6s forwards;
+}
+@keyframes bloodIn {
+  0% { opacity: 0; transform: scale(1.6); }
+  12% { opacity: 0.55; }
+  45% { opacity: 1; transform: scale(1); }
+  100% { opacity: 1; transform: scale(0.9); }
+}
+@keyframes bites {
+  0%, 11% { background-color: rgba(255, 0, 0, 0); }
+  12.5% { background-color: rgba(255, 20, 10, 0.55); }
+  17% { background-color: rgba(120, 0, 0, 0.15); }
+  25.5% { background-color: rgba(255, 20, 10, 0.6); }
+  30% { background-color: rgba(120, 0, 0, 0.2); }
+  38% { background-color: rgba(255, 20, 10, 0.7); }
+  44% { background-color: rgba(90, 0, 0, 0.35); }
+  100% { background-color: rgba(60, 0, 0, 0.4); }
+}
+/* Claw marks raking across the view, one set per bite */
+.claw { position: absolute; width: 60vw; height: 38vh; opacity: 0; }
+.claw span {
+  position: absolute; left: 0; height: 5px; width: 100%; border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(80, 0, 0, 0.95) 15%, rgba(150, 0, 0, 0.95) 50%, rgba(60, 0, 0, 0.9) 85%, transparent);
+  box-shadow: 0 0 6px rgba(60, 0, 0, 0.8);
+}
+.claw span:nth-child(1) { top: 20%; }
+.claw span:nth-child(2) { top: 45%; height: 7px; }
+.claw span:nth-child(3) { top: 70%; }
+.claw1 { left: 8vw; top: 18vh; transform: rotate(-24deg); animation: claw 6s forwards; animation-delay: 0s; --at: 12.5%; }
+.claw2 { right: 4vw; top: 34vh; transform: rotate(28deg); animation: claw2 6s forwards; }
+.claw3 { left: 18vw; top: 46vh; transform: rotate(-8deg); animation: claw3 6s forwards; }
+@keyframes claw { 0%, 12% { opacity: 0; clip-path: inset(0 100% 0 0); } 14% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: 0.9; clip-path: inset(0 0 0 0); } }
+@keyframes claw2 { 0%, 25% { opacity: 0; clip-path: inset(0 0 0 100%); } 27% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: 0.9; clip-path: inset(0 0 0 0); } }
+@keyframes claw3 { 0%, 37.5% { opacity: 0; clip-path: inset(0 100% 0 0); } 39.5% { opacity: 1; clip-path: inset(0 0 0 0); } 100% { opacity: 0.9; clip-path: inset(0 0 0 0); } }
+/* Your vision narrows… and goes */
+.dark {
+  position: absolute; inset: 0; background: #000;
+  animation: dark 6s forwards;
+}
+@keyframes dark { 0%, 42% { opacity: 0; } 58% { opacity: 1; } 100% { opacity: 1; } }
+.fed {
+  position: absolute; left: 0; right: 0; top: 46%; margin: 0; text-align: center;
+  font-family: 'Cinzel', serif; letter-spacing: 0.3em; text-transform: uppercase; font-size: 1.4rem;
+  color: #8a1010; text-shadow: 0 0 18px rgba(200, 0, 0, 0.6);
+  opacity: 0; animation: fed 6s forwards;
+}
+@keyframes fed { 0%, 62% { opacity: 0; } 72% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ── Dragged out ─────────────────────────────────────────────────────────── */
+.drag {
+  position: fixed; inset: 0; z-index: 55; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 30%, rgba(0, 0, 0, 0) 30%, rgba(90, 0, 0, 0.55) 85%, rgba(20, 0, 0, 0.9) 100%);
+  animation: dragPulse 0.45s ease-in-out infinite alternate;
+}
+@keyframes dragPulse { from { opacity: 0.75; } to { opacity: 1; } }
+
+/* ── Hunted: red edge ────────────────────────────────────────────────────── */
+.vignette {
+  position: fixed; inset: 0; z-index: 20; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(120, 0, 0, 0.45) 100%);
+  animation: beat 1s ease-in-out infinite;
+}
+@keyframes beat { 0%, 100% { opacity: 0.75; } 15% { opacity: 1; } 30% { opacity: 0.8; } 45% { opacity: 0.95; } }

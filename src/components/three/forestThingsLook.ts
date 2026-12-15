@@ -1,0 +1,260 @@
+import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { barkMaterial, remapBarkUV, buildLeafCluster, leafMaterial } from '../../world/realism'
+import { seededRNG } from '../../utils/rng'
+
+/**
+ * How the forest things look: built on the game's real scanned textures
+ * (Poly Haven bark, weathered planks, forest floor) and models (the shrub and
+ * mossy rock scans), plus hand-painted textures for what no scan exists of
+ * (flower petals, a paper wasp hive, a bird's nest). Every shape is made once
+ * and shared by all the copies of it.
+ */
+const tl = new THREE.TextureLoader()
+const cache = new Map<string, THREE.Texture>()
+function tex(url: string, srgb: boolean, repeat = 1) {
+  const k = `${url}|${repeat}`
+  let t = cache.get(k)
+  if (!t) {
+    t = tl.load(url)
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace
+    t.wrapS = t.wrapT = THREE.RepeatWrapping
+    t.repeat.set(repeat, repeat)
+    t.anisotropy = 4
+    cache.set(k, t)
+  }
+  return t
+}
+const lift = <T extends THREE.Material>(m: T) => { m.userData.rfNoLift = true; return m }
+
+// ── Materials ────────────────────────────────────────────────────────────────
+let _mats: ReturnType<typeof makeMats> | null = null
+export const thingMats = () => (_mats ??= makeMats())
+function makeMats() {
+  const P = '/textures/cabin/weathered_planks_'
+  const G = '/textures/ground/forest_ground_04_'
+  return {
+    bark: barkMaterial('#8f7f70'),
+    darkBark: barkMaterial('#6a5c50'),
+    planks: lift(new THREE.MeshStandardMaterial({ map: tex(P + 'diff.jpg', true), normalMap: tex(P + 'nor.jpg', false), roughnessMap: tex(P + 'rough.jpg', false), color: '#c9b49a', roughness: 1 })),
+    soil: lift(new THREE.MeshStandardMaterial({ map: tex(G + 'diff.jpg', true, 0.6), normalMap: tex(G + 'nor.jpg', false, 0.6), roughnessMap: tex(G + 'rough.jpg', false, 0.6), color: '#9a8a7a', roughness: 1 })),
+    endGrain: lift(new THREE.MeshStandardMaterial({ map: endGrainTexture(), roughness: 0.95 })),
+    hollow: lift(new THREE.MeshStandardMaterial({ color: '#1b130c', roughness: 1, side: THREE.BackSide })),
+    brass: lift(new THREE.MeshStandardMaterial({ color: '#c9a24e', metalness: 0.85, roughness: 0.32 })),
+    cord: lift(new THREE.MeshStandardMaterial({ color: '#d8cdb0', roughness: 0.9 })),
+    cloth: lift(new THREE.MeshStandardMaterial({ color: '#a8322a', roughness: 0.85, side: THREE.DoubleSide })),
+    berry: lift(new THREE.MeshStandardMaterial({ color: '#b0102e', roughness: 0.2, metalness: 0.05, emissive: '#4a0010', emissiveIntensity: 0.55 })),
+    stem: lift(new THREE.MeshStandardMaterial({ color: '#3f6f2e', roughness: 0.85 })),
+    petals: lift(new THREE.MeshStandardMaterial({ map: petalAtlas(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.7 })),
+    hive: lift(new THREE.MeshStandardMaterial({ map: hiveTexture(), roughness: 0.95, bumpScale: 0.6 })),
+    hiveHole: lift(new THREE.MeshStandardMaterial({ color: '#120d08', roughness: 1 })),
+    twigs: lift(new THREE.MeshStandardMaterial({ map: twigTexture(), roughness: 1 })),
+    egg: lift(new THREE.MeshStandardMaterial({ color: '#a9d3d6', roughness: 0.35 })),
+    speckled: lift(new THREE.MeshStandardMaterial({ map: speckleTexture(), roughness: 0.4 })),
+    carving: lift(new THREE.MeshStandardMaterial({ map: signTextTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 1 })),
+  }
+}
+
+// ── Painted textures ─────────────────────────────────────────────────────────
+function canvas(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h
+  draw(c.getContext('2d')!)
+  const t = new THREE.CanvasTexture(c)
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  return t
+}
+function endGrainTexture() {
+  return canvas(256, 256, (g) => {
+    g.fillStyle = '#a07a52'; g.fillRect(0, 0, 256, 256)
+    for (let r = 120; r > 4; r -= 3 + Math.random() * 5) {
+      g.strokeStyle = `rgba(${70 + Math.random() * 30},${45 + Math.random() * 20},${25},${0.35 + Math.random() * 0.3})`
+      g.lineWidth = 1 + Math.random() * 2
+      g.beginPath(); g.ellipse(128 + Math.random() * 3, 128 + Math.random() * 3, r, r * (0.94 + Math.random() * 0.08), Math.random(), 0, Math.PI * 2); g.stroke()
+    }
+    for (let k = 0; k < 6; k++) { g.strokeStyle = 'rgba(40,25,12,0.5)'; g.lineWidth = 1.5; const a = Math.random() * 6.28; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(a) * 120, 128 + Math.sin(a) * 120); g.stroke() }
+    // Bark ring round the edge
+    g.strokeStyle = '#3d2c1e'; g.lineWidth = 16; g.beginPath(); g.arc(128, 128, 122, 0, Math.PI * 2); g.stroke()
+  })
+}
+/** Four kinds of wildflower head side by side: daisy, bellflower, poppy, buttercup. */
+function petalAtlas() {
+  return canvas(512, 128, (g) => {
+    g.clearRect(0, 0, 512, 128)
+    const head = (cx: number, n: number, len: number, wid: number, c0: string, c1: string, centre: string, cr: number) => {
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + 0.2
+        g.save(); g.translate(cx, 64); g.rotate(a)
+        const grd = g.createLinearGradient(0, 0, len, 0); grd.addColorStop(0, c0); grd.addColorStop(1, c1)
+        g.fillStyle = grd
+        g.beginPath(); g.ellipse(len * 0.55, 0, len * 0.5, wid, 0, 0, Math.PI * 2); g.fill()
+        g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 1; g.beginPath(); g.moveTo(len * 0.15, 0); g.lineTo(len * 0.9, 0); g.stroke()
+        g.restore()
+      }
+      const cg = g.createRadialGradient(cx, 64, 0, cx, 64, cr); cg.addColorStop(0, centre); cg.addColorStop(1, 'rgba(90,60,10,1)')
+      g.fillStyle = cg; g.beginPath(); g.arc(cx, 64, cr, 0, Math.PI * 2); g.fill()
+      for (let k = 0; k < 30; k++) { const a = Math.random() * 6.28, r = Math.random() * cr * 0.85; g.fillStyle = 'rgba(255,240,160,0.6)'; g.fillRect(cx + Math.cos(a) * r, 64 + Math.sin(a) * r, 2, 2) }
+    }
+    head(64, 16, 54, 9, '#fffdf2', '#f3eedb', '#f2c230', 14)          // daisy
+    head(192, 5, 52, 22, '#6a4bc9', '#a894ef', '#e9e1ff', 9)          // bellflower (purple star)
+    head(320, 4, 50, 30, '#b8121a', '#f03a2c', '#1a1010', 12)         // poppy
+    head(448, 5, 46, 22, '#f2b705', '#ffe25a', '#d6a400', 10)         // buttercup
+  })
+}
+function hiveTexture() {
+  return canvas(256, 256, (g) => {
+    // Layered grey-beige paper, in wavy bands, as wasps build it
+    for (let y = 0; y < 256; y += 4) {
+      const v = 150 + Math.sin(y * 0.21) * 25 + Math.random() * 25
+      g.fillStyle = `rgb(${v + 12},${v + 4},${v - 18})`
+      g.beginPath(); g.moveTo(0, y)
+      for (let x = 0; x <= 256; x += 16) g.lineTo(x, y + Math.sin(x * 0.05 + y * 0.3) * 3)
+      g.lineTo(256, y + 6); g.lineTo(0, y + 6); g.fill()
+    }
+    for (let k = 0; k < 900; k++) { g.fillStyle = `rgba(60,50,35,${Math.random() * 0.15})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 1) }
+  })
+}
+function twigTexture() {
+  return canvas(256, 256, (g) => {
+    g.fillStyle = '#5a4630'; g.fillRect(0, 0, 256, 256)
+    for (let k = 0; k < 420; k++) {
+      const x = Math.random() * 256, y = Math.random() * 256, a = Math.random() * Math.PI, l = 14 + Math.random() * 40
+      const v = 70 + Math.random() * 70
+      g.strokeStyle = `rgb(${v + 30},${v + 10},${v - 20})`; g.lineWidth = 1 + Math.random() * 2.2
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke()
+    }
+  })
+}
+function speckleTexture() {
+  return canvas(128, 128, (g) => {
+    g.fillStyle = '#d9cfb8'; g.fillRect(0, 0, 128, 128)
+    for (let k = 0; k < 160; k++) { g.fillStyle = `rgba(${90 + Math.random() * 40},${60},${40},${0.5 + Math.random() * 0.5})`; g.beginPath(); g.arc(Math.random() * 128, Math.random() * 128, 0.8 + Math.random() * 2.2, 0, 6.28); g.fill() }
+  })
+}
+/** Burnt-in letters for the signposts (one row per place). */
+export const SIGN_ROWS = 6
+let _signNames: string[] = []
+export function setSignNames(n: string[]) { _signNames = n }
+function signTextTexture() {
+  return canvas(512, 64 * SIGN_ROWS, (g) => {
+    g.clearRect(0, 0, 512, 64 * SIGN_ROWS)
+    _signNames.forEach((name, i) => {
+      g.font = 'bold 38px Georgia, serif'
+      g.textAlign = 'center'; g.textBaseline = 'middle'
+      g.fillStyle = 'rgba(28,16,8,0.88)'
+      g.fillText(name, 248, i * 64 + 34)
+      g.fillStyle = 'rgba(255,220,170,0.12)'
+      g.fillText(name, 249, i * 64 + 35)
+    })
+  })
+}
+
+// ── Shapes ───────────────────────────────────────────────────────────────────
+const cyl = (rt: number, rb: number, h: number, seg = 10) => new THREE.CylinderGeometry(rt, rb, h, seg, 1).translate(0, h / 2, 0)
+const strip = (g: THREE.BufferGeometry) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g.index ? g.toNonIndexed() : g }
+const merge = (gs: THREE.BufferGeometry[]) => mergeGeometries(gs.map(strip), false)!
+
+let _shapes: ReturnType<typeof makeShapes> | null = null
+export const thingShapes = () => (_shapes ??= makeShapes())
+function makeShapes() {
+  // A hollow drum log: bark outside (lying along X), end grain at both ends, dark inside
+  const L = 1.45, R = 0.36
+  const log = remapBarkUV(new THREE.CylinderGeometry(R, R * 1.06, L, 18, 4, true).rotateZ(Math.PI / 2).translate(0, R, 0), false, L, R)
+  const ring = new THREE.RingGeometry(R * 0.62, R, 18, 1)
+  const ends = merge([ring.clone().rotateY(Math.PI / 2).translate(L / 2, R, 0), ring.clone().rotateY(-Math.PI / 2).translate(-L / 2, R, 0)])
+  const inside = new THREE.CylinderGeometry(R * 0.62, R * 0.62, L, 14, 1, true).rotateZ(Math.PI / 2).translate(0, R, 0)
+  const sticks = merge([cyl(0.017, 0.022, 0.55, 6).rotateZ(1.25).translate(0.18, R * 2 + 0.02, 0.14), cyl(0.017, 0.022, 0.55, 6).rotateZ(-1.15).translate(-0.12, R * 2 + 0.02, -0.12)])
+
+  // Wind chimes: a bark post with an arm, tubes hang from cords (the tubes swing on their own)
+  const chimePost = remapBarkUV(merge([cyl(0.06, 0.085, 2.4, 10), cyl(0.035, 0.04, 1.15, 8).rotateZ(-Math.PI / 2).translate(0, 2.25, 0)]), false, 2.4, 0.07)
+  const tube = cyl(0.022, 0.022, 1, 12).translate(0, -1, 0)                    // hangs down from its top; scaled per tube
+  const cordG = cyl(0.004, 0.004, 1, 3).translate(0, -1, 0)
+
+  // Signpost: a bark post; the arrow board and carved name drawn per sign
+  const signPost = remapBarkUV(cyl(0.07, 0.09, 2.05, 10), false, 2.05, 0.08)
+  const board = merge([new THREE.BoxGeometry(0.06, 0.26, 1.2).translate(0, 1.65, 0.5), new THREE.CylinderGeometry(0.0, 0.2, 0.3, 4, 1).rotateX(Math.PI / 2).rotateZ(Math.PI / 4).scale(0.3, 1, 1).translate(0, 1.65, 1.25)])
+  const label = new THREE.PlaneGeometry(1.1, 0.2).rotateY(Math.PI / 2)
+
+  // Dig spot: a low mound of turned earth, a stick with a scrap of red cloth
+  const mound = new THREE.SphereGeometry(0.55, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.32, 1)
+  const pos = mound.attributes.position as THREE.BufferAttribute
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i); const n = Math.sin(x * 9) * Math.cos(z * 7) * 0.025 + Math.sin(x * 23 + z * 17) * 0.012; pos.setY(i, pos.getY(i) + n) }
+  mound.computeVertexNormals()
+  const digStick = remapBarkUV(cyl(0.016, 0.02, 0.75, 6).rotateZ(0.12).translate(0.2, 0.05, 0.05), false, 0.75, 0.02)
+  const flag = new THREE.PlaneGeometry(0.18, 0.11, 3, 1).translate(0.11, 0, 0).translate(0.28, 0.72, 0.05)
+
+  // Hive: a papery teardrop with an entrance hole underneath
+  const hp: THREE.Vector2[] = []
+  for (let i = 0; i <= 16; i++) { const t = i / 16; hp.push(new THREE.Vector2(Math.sin(Math.PI * t) * 0.26 * (0.55 + 0.45 * t), 0.62 * (1 - t) - 0.31)) }
+  const hive = new THREE.LatheGeometry(hp, 18).translate(0, 0, 0.24)
+  const hole = new THREE.CircleGeometry(0.06, 12).rotateX(Math.PI / 2).translate(0, -0.3, 0.24)
+
+  // Nest: a bowl of woven twigs in a fork of branches, eggs inside
+  const nest = new THREE.TorusGeometry(0.22, 0.09, 9, 22).rotateX(Math.PI / 2).scale(1, 0.75, 1).translate(0, 0, 0.3)
+  const nestBase = new THREE.SphereGeometry(0.24, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.6, 1).translate(0, 0.02, 0.3)
+  const fork = remapBarkUV(merge([cyl(0.035, 0.05, 0.6, 7).rotateX(0.9).translate(0, -0.25, 0.02), cyl(0.03, 0.04, 0.5, 7).rotateX(-0.6).rotateZ(0.5).translate(0, -0.2, 0.25)]), false, 0.6, 0.04)
+  const egg = new THREE.SphereGeometry(0.035, 12, 8).scale(1, 1.3, 1)
+
+  // A flower: stem and head (the atlas picks which kind)
+  const head = new THREE.PlaneGeometry(0.12, 0.12).rotateX(-Math.PI / 2)
+  const stem = cyl(0.005, 0.007, 1, 4)
+  const berry = new THREE.SphereGeometry(0.036, 12, 9)
+  return { log, ends, inside, sticks, chimePost, tube, cordG, signPost, board, label, mound, digStick, flag, hive, hole, nest, nestBase, fork, egg, head, stem, berry }
+}
+
+/**
+ * Berry bushes: dense, rounded, built from the same scanned leaf sprays as the
+ * trees (so they sway in the same wind), three lumps of leaves each. Berries
+ * sit in clusters on the outside of the leaves.
+ */
+let _bushes: { geo: THREE.BufferGeometry; berries: THREE.Vector3[] }[] | null = null
+/** Deep green, like a bramble or elder bush in the shade (the trees' leaf sprays, darker). */
+export const bushLeafMat = () => leafMaterial('#4f6b38')
+export function bushVariants() {
+  if (_bushes) return _bushes
+  _bushes = [0, 1, 2].map((v) => {
+    const rng = seededRNG(4200 + v * 17)
+    const lumps = [
+      { c: new THREE.Vector3(0, 0.52, 0), r: 0.62 },
+      { c: new THREE.Vector3(0.42 + rng() * 0.1, 0.4, 0.15), r: 0.46 },
+      { c: new THREE.Vector3(-0.38, 0.38, -0.2 + rng() * 0.15), r: 0.44 },
+      { c: new THREE.Vector3(0.05, 0.3, -0.42), r: 0.36 },
+    ]
+    const geo = mergeGeometries(lumps.map((l) => buildLeafCluster(l.c, l.r, rng, 1.6)), false)!
+    const berries: THREE.Vector3[] = []
+    for (let k = 0; k < 12; k++) {
+      // A little bunch of 3, on the outside of a lump, facing out and a little up
+      const l = lumps[k % lumps.length]
+      const dir = new THREE.Vector3(rng() - 0.5, 0.15 + rng() * 0.55, rng() - 0.5).normalize()
+      const at = l.c.clone().addScaledVector(dir, l.r * 0.92)
+      at.y = Math.max(0.16, at.y)
+      for (let j = 0; j < 3; j++) berries.push(at.clone().add(new THREE.Vector3((rng() - 0.5) * 0.06, (rng() - 0.5) * 0.06, (rng() - 0.5) * 0.06)))
+    }
+    return { geo, berries }
+  })
+  return _bushes
+}
+
+/** Turns the head plane's UVs to show one of the 4 flowers in the atlas. */
+export function headGeometry(kind: number) {
+  const g = thingShapes().head.clone()
+  const uv = g.attributes.uv as THREE.BufferAttribute
+  for (let i = 0; i < uv.count; i++) uv.setX(i, (kind + uv.getX(i)) / 4)
+  uv.needsUpdate = true
+  return g
+}
+
+/** The scanned shrub's leaves (needs its alpha mask, which the gltf leaves out). */
+let _shrubMat: THREE.MeshStandardMaterial | null = null
+export function shrubMaterial(src: THREE.Material) {
+  if (_shrubMat) return _shrubMat
+  const m = (src as THREE.MeshStandardMaterial).clone()
+  const a = tl.load('/models/shrub_03/textures/shrub_03_alpha_1k.jpg')
+  a.flipY = false
+  m.alphaMap = a; m.alphaTest = 0.5; m.transparent = false; m.side = THREE.DoubleSide
+  m.color.set('#e8f2dc')
+  m.userData.rfNoLift = true
+  m.shadowSide = THREE.DoubleSide
+  _shrubMat = m
+  return m
+}

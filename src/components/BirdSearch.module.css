@@ -1,0 +1,337 @@
+/* ── Summon button — bottom centre ───────────────────────────── */
+.summonBtn {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: rgba(6, 14, 8, 0.82);
+  border: 1px solid var(--accent, #4ade80);
+  border-radius: 20px;
+  padding: 12px 24px 10px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  box-shadow: 0 0 24px color-mix(in srgb, var(--accent, #4ade80) 30%, transparent),
+              0 8px 32px rgba(0,0,0,0.5);
+  animation: summonFloat 3s ease-in-out infinite;
+}
+
+@keyframes summonFloat {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%       { transform: translateX(-50%) translateY(-5px); }
+}
+
+.summonBtn:hover {
+  box-shadow: 0 0 40px color-mix(in srgb, var(--accent, #4ade80) 55%, transparent),
+              0 12px 40px rgba(0,0,0,0.6);
+  animation: none;
+  transform: translateX(-50%) translateY(-3px);
+}
+
+.summonIcon {
+  color: var(--accent, #4ade80);
+  display: flex;
+  filter: drop-shadow(0 0 8px var(--accent, #4ade80));
+  animation: birdHop 2s ease-in-out infinite;
+}
+
+@keyframes birdHop {
+  0%, 100% { transform: rotate(-5deg); }
+  50%       { transform: rotate(5deg) translateY(-2px); }
+}
+
+.summonLabel {
+  font-family: 'Cinzel', serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent, #4ade80);
+  letter-spacing: 0.08em;
+}
+
+.summonSub {
+  font-size: 0.62rem;
+  color: rgba(232, 245, 233, 0.35);
+  letter-spacing: 0.06em;
+}
+
+/* ── Full overlay ─────────────────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  pointer-events: none;
+  /* Background dims slightly to feel cinematic */
+  background: radial-gradient(ellipse at 50% 60%, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.6) 100%);
+  animation: overlayIn 0.6s ease;
+}
+
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.overlayFading {
+  animation: overlayFade 2s ease 2s forwards;
+}
+
+@keyframes overlayFade {
+  to { opacity: 0; pointer-events: none; }
+}
+
+/* ── Phase message ────────────────────────────────────────────── */
+.phaseMsg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.phaseMsg p {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  color: #e8f5e9;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 0 30px rgba(74,222,128,0.6),
+    0 0 60px rgba(74,222,128,0.3);
+  animation: msgFadeIn 0.7s ease;
+}
+
+@keyframes msgFadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.phaseDots {
+  display: flex;
+  gap: 6px;
+}
+.phaseDots span {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent, #4ade80);
+  animation: dotPulse 1.4s ease-in-out infinite;
+}
+.phaseDots span:nth-child(2) { animation-delay: 0.2s; }
+.phaseDots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotPulse {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50%       { transform: scale(1.6); opacity: 1; }
+}
+
+/* ── Heard query display ──────────────────────────────────────── */
+.queryDisplay {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  animation: msgFadeIn 0.5s ease;
+}
+
+.queryQuote {
+  font-family: 'Cinzel', serif;
+  font-size: 2rem;
+  color: var(--accent, #4ade80);
+  opacity: 0.6;
+  line-height: 1;
+}
+
+.queryText {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  color: #e8f5e9;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 20px var(--accent, #4ade80);
+}
+
+/* ── Hand controls ────────────────────────────────────────────── */
+.handControls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  pointer-events: all;
+  animation: msgFadeIn 0.6s ease 0.3s both;
+}
+
+.micBtn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 36px;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #0a1a0f;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  overflow: visible;
+  box-shadow: 0 0 30px currentColor;
+}
+
+.micBtn:hover  { transform: scale(1.04); }
+.micBtn:active { transform: scale(0.97); }
+
+.micActive {
+  animation: micPulse 0.8s ease-in-out infinite;
+}
+
+@keyframes micPulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.03); }
+}
+
+.listeningRing,
+.listeningRing2 {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50px;
+  border: 2px solid #ef4444;
+  animation: ringExpand 1.5s ease-out infinite;
+  pointer-events: none;
+}
+.listeningRing2 { animation-delay: 0.75s; }
+
+@keyframes ringExpand {
+  from { transform: scale(1); opacity: 0.8; }
+  to   { transform: scale(1.4); opacity: 0; }
+}
+
+.typeBtn {
+  background: none;
+  border: 1px solid rgba(232,245,233,0.2);
+  border-radius: 50px;
+  padding: 8px 20px;
+  color: rgba(232,245,233,0.5);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  pointer-events: all;
+}
+.typeBtn:hover {
+  border-color: var(--accent, #4ade80);
+  color: var(--accent, #4ade80);
+}
+
+/* ── Text form ────────────────────────────────────────────────── */
+.textForm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 340px;
+  max-width: 90vw;
+  pointer-events: all;
+}
+
+.textInputWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: rgba(6,14,8,0.85);
+  border: 1px solid var(--accent, #4ade80);
+  border-radius: 12px;
+  padding: 12px 16px;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--accent, #4ade80) 20%, transparent);
+}
+
+.textInputIcon {
+  color: var(--accent, #4ade80);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.textInput {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: #e8f5e9;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.textInput::placeholder { color: rgba(232,245,233,0.3); }
+
+.sendBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 50px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #0a1a0f;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  transition: transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 0 20px var(--accent, #4ade80);
+}
+.sendBtn:hover:not(:disabled)  { transform: scale(1.04); }
+.sendBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Dismiss ──────────────────────────────────────────────────── */
+.dismissBtn {
+  pointer-events: all;
+  background: none;
+  border: 1px solid rgba(232,245,233,0.15);
+  border-radius: 50px;
+  padding: 7px 18px;
+  color: rgba(232,245,233,0.3);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.06em;
+}
+.dismissBtn:hover {
+  color: #ef4444;
+  border-color: #ef4444;
+}
+
+/* ── Sky shimmer — falling notes ──────────────────────────────── */
+.skyShimmer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 55;
+}
+
+.skyNote {
+  position: absolute;
+  top: -40px;
+  color: #ffd700;
+  font-size: clamp(1.2rem, 2.5vw, 2rem);
+  text-shadow: 0 0 16px #ffd700, 0 0 32px #ffd70088;
+  animation: noteFall linear forwards;
+  opacity: 0;
+}
+
+@keyframes noteFall {
+  0%   { transform: translateY(0) rotate(0deg);   opacity: 0; }
+  10%  { opacity: 1; }
+  80%  { opacity: 0.8; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}

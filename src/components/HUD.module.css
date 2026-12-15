@@ -1,0 +1,131 @@
+/* Zone indicator — top left */
+.zoneIndicator {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(10, 26, 15, 0.7);
+  border: 1px solid rgba(74, 222, 128, 0.2);
+  border-radius: 12px;
+  padding: 12px 18px;
+  transition: all 0.4s ease;
+}
+
+.zoneIndicator.flash {
+  animation: flashPulse 1.2s ease;
+}
+
+@keyframes flashPulse {
+  0% { transform: scale(1); }
+  20% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+.zoneOrb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: orbPulse 2s ease-in-out infinite;
+}
+
+@keyframes orbPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.7; }
+}
+
+.zoneLabel {
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition: color 0.4s ease;
+}
+
+.zoneMood {
+  font-size: 0.7rem;
+  color: rgba(232, 245, 233, 0.5);
+  margin-top: 2px;
+  letter-spacing: 0.04em;
+}
+
+/* Lantern — top right */
+.lantern {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 10;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lanternGlow {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: lanternBreathe 3s ease-in-out infinite;
+}
+
+@keyframes lanternBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+
+/* Energy bar — bottom center */
+.energyBar {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 200px;
+}
+
+.energyLabel {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(232, 245, 233, 0.4);
+}
+
+.barTrack {
+  width: 200px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.6s ease;
+}
+
+/* Zone transition vignette flash */
+.transitionFlash {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  border: 2px solid transparent;
+  pointer-events: none;
+  animation: fadeFlash 1.2s ease forwards;
+  border-radius: 0;
+}
+
+@keyframes fadeFlash {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  100% { opacity: 0; }
+}

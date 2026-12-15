@@ -1,0 +1,43 @@
+.backdrop {
+  position: fixed; inset: 0; z-index: 75;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem;
+  background: rgba(0, 0, 0, 0.6);
+  animation: in 0.6s ease-out;
+}
+@keyframes in { from { opacity: 0; } to { opacity: 1; } }
+.ending { background: radial-gradient(ellipse at center, rgba(60, 40, 0, 0.55), rgba(0, 0, 0, 0.85)); }
+.ending .page { max-height: 66vh; }
+.theEnd {
+  margin: 0; font-family: 'Cinzel', serif; letter-spacing: 0.3em; text-transform: uppercase;
+  color: #ffd77a; font-size: 1.8rem; text-shadow: 0 0 30px rgba(255, 190, 60, 0.8);
+  animation: rise 2.4s ease-out;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.page {
+  width: min(560px, 92vw); max-height: 78vh; overflow-y: auto;
+  padding: 1.6rem 2rem 1.1rem;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, 0.25), transparent 60%),
+    linear-gradient(170deg, #efe2bf, #dcc796 70%, #c9b07a);
+  color: #3a2814;
+  border-radius: 4px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), inset 0 0 40px rgba(120, 80, 30, 0.35);
+  font-family: Georgia, 'Times New Roman', serif;
+  transform: rotate(-0.6deg);
+  animation: unfold 0.7s ease-out;
+}
+@keyframes unfold { from { transform: rotate(-3deg) scale(0.94); opacity: 0; } to { transform: rotate(-0.6deg); opacity: 1; } }
+.page header { margin-bottom: 0.9rem; }
+.num { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: #7a5c34; }
+.page h2 { margin: 0.2rem 0 0; font-family: 'Cinzel', serif; font-size: 1.25rem; color: #4a2e12; }
+.page p { margin: 0 0 0.85rem; line-height: 1.6; font-size: 1.02rem; font-style: italic; }
+.sign { text-align: right; font-family: 'Cinzel', serif; font-style: normal; }
+.page footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  margin-top: 1rem; padding-top: 0.7rem; border-top: 1px solid rgba(90, 60, 30, 0.3);
+  font-size: 0.82rem; color: #6a4c28; font-family: system-ui, sans-serif;
+}
+.page footer button {
+  flex: none; padding: 0.35rem 0.9rem; border-radius: 6px; cursor: pointer;
+  background: rgba(74, 46, 18, 0.12); border: 1px solid rgba(74, 46, 18, 0.45); color: #4a2e12;
+}
