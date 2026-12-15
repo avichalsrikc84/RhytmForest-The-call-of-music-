@@ -27,3 +27,6 @@ dist-ssr
 src-tauri/target/
 # Local screenshots
 _shots/
+
+# Your own API keys (never commit; see .env.example)
+.env
