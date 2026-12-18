@@ -33,7 +33,7 @@ export default function ControlsHint() {
         <span><kbd>M</kbd> minimise player · <kbd>N</kbd> minimap</span>
         {Object.keys(ANIMAL_URLS).length > 0 && <span><kbd>F</kbd> feed · <kbd>G</kbd> pet animals</span>}
         <span><kbd>E</kbd> use things nearby · <kbd>Q</kbd> eat · <kbd>R</kbd> drink</span>
-        <span><kbd>V</kbd> flute, then <kbd>1</kbd>–<kbd>8</kbd> to play</span>
+        <span><kbd>V</kbd> flute, then <kbd>1</kbd>–<kbd>8</kbd> to play · <kbd>U</kbd> photo mode</span>
         <span><kbd>J</kbd> journal · <kbd>K</kbd> craft by a fire · <kbd>O</kbd> settings</span>
         <span><kbd>Tab</kbd> tasks · <kbd>F11</kbd> full screen</span>
         <span><kbd>Esc</kbd> free the mouse</span>

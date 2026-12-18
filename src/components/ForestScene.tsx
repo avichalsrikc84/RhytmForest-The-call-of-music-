@@ -31,6 +31,8 @@ import FishingRod from './three/FishingRod'
 import Homestead from './three/Homestead'
 import Survival from './three/Survival'
 import Escape from './three/Escape'
+import Meteors from './three/Meteors'
+import PhotoShot from './three/PhotoShot'
 import Prewarm from './three/Prewarm'
 import { FrameLimiter, WarmUp } from './three/Performance'
 import styles from './ForestScene.module.css'
@@ -104,6 +106,10 @@ export default function ForestScene() {
             <Survival />
             {/* The way out, on the sixth evening */}
             <Escape />
+            {/* A shooting star now and then on clear nights */}
+            <Meteors />
+            {/* Photo mode (U): saves a picture */}
+            <PhotoShot />
           </ForestErrorBoundary>
 
           {/* DepthOfField removed — costs 40% GPU, visually imperceptible at this FOV.

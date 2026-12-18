@@ -19,6 +19,8 @@ import StoryPage from './components/StoryPage'
 import { MiniMap } from './components/ForestMap'
 import Journal from './components/Journal'
 import CraftPanel from './components/CraftPanel'
+import PhotoHint from './components/PhotoHint'
+import { usePhoto } from './world/photo'
 import { useEscape } from './components/three/Escape'
 import { ObjectivesPanel, InteractPrompt, Narration, ThreatWarning, HurtFlash, EscapeOverlay, ChalawaNear } from './components/SurvivalHUD'
 import { startStreaks } from './world/streaks'
@@ -36,6 +38,7 @@ function Forest() {
   const seated = useForestStore((s) => s.seated)
   const awake = useNight((s) => s.awake)
   // (The walk out at the end is a film: no UI)
+  const photo = usePhoto((s) => s.on)
   const escaping = useEscape((s) => s.stage === 'walk' || s.stage === 'road')
   useEffect(() => { startAutosave(); startStreaks() }, [])
   // Dark veil until every shader is compiled, then a slow fade into the forest
@@ -56,6 +59,7 @@ function Forest() {
   return (
     <>
       <ForestScene />
+      <PhotoHint />
       {!veilGone && (
         <div style={{
           position: 'fixed', inset: 0, zIndex: 50, background: '#050b07',
@@ -67,7 +71,7 @@ function Forest() {
         </div>
       )}
       {/* Everything fades away while sitting by the fire, or lying on the day bed */}
-      <div className={seated || !awake || escaping ? styles.uiHidden : styles.ui}>
+      <div className={seated || !awake || escaping || photo ? styles.uiHidden : styles.ui}>
         <HUD />
         <ZonePanel />
       <MiniMap />
