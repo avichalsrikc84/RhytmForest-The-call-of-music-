@@ -77,8 +77,6 @@ export const SPECIES: SpeciesCfg[] = [
   { file: 'moose',    label: 'moose',    count: 1, height: 2.45, size: 2.55, sizeBy: 'height', walk: 1.1, run: 6.0, behaviour: 'grazer', food: 'apple',  shyness: 6.0 },
   { file: 'bear',     label: 'bear',     count: 1, height: 1.25, size: 2.05, sizeBy: 'length', walk: 1.1, run: 6.0, behaviour: 'grazer', food: 'apple',  shyness: 6.5 },
   { file: 'wolf',     label: 'wolf',     count: 2, height: 0.85, size: 1.55, sizeBy: 'length', walk: 1.4, run: 6.5, behaviour: 'grazer', food: 'apple',  shyness: 5.5, night: true },
-  // Owl: sized by wingspan
-  { file: 'owl',      label: 'owl',      count: 1, height: 0.55, size: 1.0,  sizeBy: 'length', walk: 6.0, run: 9.0, behaviour: 'flyer',  food: null,     shyness: 0, night: true },
 ]
 
 const isSmall = (c: SpeciesCfg) => c.height < 0.8

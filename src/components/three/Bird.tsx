@@ -7,23 +7,23 @@ import { useForestStore } from '../../store/useForestStore'
 import type { BirdPhase } from '../../store/useForestStore'
 import { birdWorldPos, playerPos } from '../../world/shared'
 import { MYSTIC_TREE_XZ, terrainHeight, CABIN } from '../../world/layout'
-import { handAnchor } from '../../world/shared'
+import { collidersNear, inCabinPlot, type Collider } from '../../world/layout'
+import { pondBlocked } from '../../world/pondGround'
 import { ANIMAL_URLS } from '../../world/animals'
 import { extendLoader } from './Animals'
 
-/** If owl.glb is installed, the owl is the messenger instead of the small bird. */
-const OWL_URL = ANIMAL_URLS.owl as string | undefined
-const OWL_SPAN = 0.85          // wingspan in metres
-const OWL_YAW = 0              // turns the model so its face points along the flight
+/** The messenger is the phoenix (phoenix.glb); without the model, a small bird stands in. */
+const PHOENIX_URL = ANIMAL_URLS.phoenix as string | undefined
+const PHOENIX_SPAN = 1.5       // wingspan in metres
 
-/** Shared between Bird (sets it) and OwlBody (reads it). */
+/** Shared between Bird (sets it) and PhoenixBody (reads it). */
 const owlDrive = { flying: false, flare: 0 }
 
 /**
- * Owl model from src/assets/animals/owl.glb. Flaps while flying; perched (on
+ * The phoenix (src/assets/animals/phoenix.glb). Flaps while flying; perched (on
  * the tree or your hand) it holds the frame where its wings are most folded.
  */
-function OwlBody({ url }: { url: string }) {
+function PhoenixBody({ url }: { url: string }) {
   const { scene, animations } = useGLTF(url, false, false, extendLoader)
   const { obj, mixer, action, foldAt } = useMemo(() => {
     const model = cloneSkinned(scene) as THREE.Object3D
@@ -63,14 +63,28 @@ function OwlBody({ url }: { url: string }) {
       wide = measure().getSize(size).x
     }
     // Real wingspan, in the bird group's (scaled) space
-    model.scale.multiplyScalar(OWL_SPAN / BIRD_SCALE / Math.max(1e-6, wide))
+    model.scale.multiplyScalar(PHOENIX_SPAN / BIRD_SCALE / Math.max(1e-6, wide))
+    // Which way does it face? From the root of its tail toward the top of its spine
+    // (the flight code points +Z along the way it's going)
+    let spine: THREE.Object3D | null = null, tailRoot: THREE.Object3D | null = null
+    model.traverse((o) => {
+      if (!spine && /Spine5/i.test(o.name)) spine = o
+      if (!tailRoot && /Tail1/i.test(o.name)) tailRoot = o
+    })
+    let yaw = 0
+    if (spine && tailRoot) {
+      model.updateMatrixWorld(true)
+      const a = new THREE.Vector3(), b = new THREE.Vector3()
+      ;(spine as THREE.Object3D).getWorldPosition(a); (tailRoot as THREE.Object3D).getWorldPosition(b)
+      if (Math.hypot(a.x - b.x, a.z - b.z) > 1e-4) yaw = -Math.atan2(a.x - b.x, a.z - b.z)
+    }
     // Feet on the palm / branch, centred over it
     const box = measure()
     const c = box.getCenter(new THREE.Vector3())
     model.position.x -= c.x
     model.position.z -= c.z
     model.position.y -= box.min.y + HAND_LIFT / BIRD_SCALE
-    obj.rotation.y = OWL_YAW
+    obj.rotation.y = yaw
     return { obj, mixer, action, foldAt }
   }, [scene, animations])
 
@@ -110,10 +124,31 @@ const HAND_LIFT  = 0.1 * BIRD_SCALE   // body centre above its feet (leg length)
 export const ROOF_PERCH = new THREE.Vector3(-3.15, 4.826 + HAND_LIFT, CABIN.z)
 const TRAIL      = 16
 
+/**
+ * When you call (B), a golden ring of light opens high in the sky ahead of
+ * you. After a moment the phoenix flies out of it, down to your open hand.
+ * (PORTAL_DELAY + the flight's duration must match the timer in useVoiceSearch.)
+ */
+const PORTAL_DELAY = 1.1
+const portal = { t: -1, pos: new THREE.Vector3() }
+/** Where it lands: on the ground, a few steps in front of you (worked out when you call). */
+const landing = new THREE.Vector3()
+const _near: Collider[] = []
+function pickLanding(px: number, pz: number, yaw: number, out: THREE.Vector3) {
+  // Straight ahead if it's clear, else a little to either side, else closer in
+  for (const dist of [2.8, 2.2, 3.4]) for (const da of [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]) {
+    const x = px + Math.sin(yaw + da) * dist, z = pz + Math.cos(yaw + da) * dist
+    if (inCabinPlot(x, z, 0.8) || pondBlocked(x, z)) continue
+    if (collidersNear(x, z, _near).some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 0.9)) continue
+    return out.set(x, terrainHeight(x, z) + HAND_LIFT, z)
+  }
+  return out.set(px + Math.sin(yaw) * 2.4, terrainHeight(px, pz) + HAND_LIFT, pz + Math.cos(yaw) * 2.4)
+}
+
 type Flight = { dur: number; arc: number }
 // Durations match the timers in useVoiceSearch.
 const FLIGHTS: Partial<Record<BirdPhase, Flight>> = {
-  flying_to_hand: { dur: 2.2, arc: 3 },
+  flying_to_hand: { dur: 2.4, arc: 1.5 },
   flying_to_tree: { dur: 2.8, arc: 4 },
 }
 const RETURN_FLIGHT: Flight = { dur: 2.5, arc: 3 }   // dismissed mid-way → fly home
@@ -158,6 +193,108 @@ function tailGeo() {
   g.rotateX(Math.PI / 2)
   g.computeVertexNormals()
   return g
+}
+
+// ── The golden ring of light in the sky ──────────────────────────────────────
+function portalTextures() {
+  const mk = (draw: (g: CanvasRenderingContext2D, S: number) => void) => {
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S
+    draw(c.getContext('2d')!, S)
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
+    return t
+  }
+  const ring = mk((g, S) => {
+    const C = S / 2
+    g.translate(C, C)
+    // A bright golden band, with a thin ring inside it and ticks between them
+    const band = (r0: number, r1: number, a: number) => {
+      const grd = g.createRadialGradient(0, 0, r0, 0, 0, r1)
+      grd.addColorStop(0, `rgba(255,214,120,0)`); grd.addColorStop(0.5, `rgba(255,236,170,${a})`); grd.addColorStop(1, `rgba(255,170,60,0)`)
+      g.fillStyle = grd; g.beginPath(); g.arc(0, 0, r1, 0, Math.PI * 2); g.arc(0, 0, r0, 0, Math.PI * 2, true); g.fill()
+    }
+    band(C * 0.84, C * 0.99, 1)
+    band(C * 0.68, C * 0.72, 0.8)
+    g.strokeStyle = 'rgba(255,225,150,0.9)'; g.lineWidth = 3
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2, r0 = C * 0.73, r1 = C * (i % 2 ? 0.79 : 0.83)
+      g.beginPath(); g.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1); g.stroke()
+    }
+    // A few small runes (little arcs and dots) round the middle band
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + 0.13
+      g.fillStyle = 'rgba(255,240,190,0.9)'; g.beginPath(); g.arc(Math.cos(a) * C * 0.76, Math.sin(a) * C * 0.76, 3.2, 0, Math.PI * 2); g.fill()
+    }
+    // The light inside: bright at the middle, soft to the edge
+    const core = g.createRadialGradient(0, 0, 0, 0, 0, C * 0.68)
+    core.addColorStop(0, 'rgba(255,252,235,0.95)'); core.addColorStop(0.35, 'rgba(255,225,150,0.6)'); core.addColorStop(1, 'rgba(255,170,60,0.12)')
+    g.fillStyle = core; g.beginPath(); g.arc(0, 0, C * 0.68, 0, Math.PI * 2); g.fill()
+  })
+  const glow = mk((g, S) => {
+    const grd = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2)
+    grd.addColorStop(0, 'rgba(255,240,190,0.55)'); grd.addColorStop(0.4, 'rgba(255,190,90,0.22)'); grd.addColorStop(1, 'rgba(255,150,40,0)')
+    g.fillStyle = grd; g.fillRect(0, 0, S, S)
+  })
+  const wave = mk((g, S) => {
+    g.translate(S / 2, S / 2)
+    const grd = g.createRadialGradient(0, 0, S * 0.4, 0, 0, S * 0.5)
+    grd.addColorStop(0, 'rgba(255,220,140,0)'); grd.addColorStop(0.7, 'rgba(255,225,150,0.85)'); grd.addColorStop(1, 'rgba(255,200,100,0)')
+    g.fillStyle = grd; g.beginPath(); g.arc(0, 0, S * 0.5, 0, Math.PI * 2); g.fill()
+  })
+  return { ring, glow, wave }
+}
+const smooth01 = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t) }
+
+/** The ring: opens, shines while the phoenix comes through, then closes. Always faces you. */
+function PortalRing() {
+  const camera = useThree((s) => s.camera)
+  const g = useRef<THREE.Group>(null)
+  const ring = useRef<THREE.Mesh>(null)
+  const glow = useRef<THREE.Mesh>(null)
+  const wave = useRef<THREE.Mesh>(null)
+  const tex = useMemo(portalTextures, [])
+  const mats = useMemo(() => {
+    const mk = (map: THREE.Texture) => {
+      const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false, opacity: 0 })
+      m.userData.rfNoLift = true
+      return m
+    }
+    return { ring: mk(tex.ring), glow: mk(tex.glow), wave: mk(tex.wave) }
+  }, [tex])
+  const plane = useMemo(() => new THREE.PlaneGeometry(1, 1), [])
+
+  useFrame((_, rawDt) => {
+    const grp = g.current
+    if (!grp) return
+    if (portal.t < 0) { grp.visible = false; return }
+    portal.t += Math.min(rawDt, 0.05)
+    const t = portal.t
+    const OPEN = 0.9, HOLD_END = PORTAL_DELAY + 1.3, CLOSE = 0.9
+    if (t > HOLD_END + CLOSE) { portal.t = -1; grp.visible = false; return }
+    const open = smooth01(t / OPEN)
+    const close = smooth01((t - HOLD_END) / CLOSE)
+    const k = open * (1 - close)
+    grp.visible = true
+    grp.position.copy(portal.pos)
+    grp.quaternion.copy(camera.quaternion)
+    const size = 11
+    ring.current!.scale.setScalar(size * (0.3 + 0.7 * open) * (1 - 0.12 * close))
+    ring.current!.rotation.z = t * 0.45
+    glow.current!.scale.setScalar(size * 2.4 * (0.4 + 0.6 * open))
+    mats.ring.opacity = k
+    mats.glow.opacity = k * (0.8 + 0.2 * Math.sin(t * 6))
+    // A ripple of light spreads out as the ring opens, and again as the phoenix comes through
+    const w = t < 1.3 ? t / 1.3 : (t > PORTAL_DELAY ? Math.min(1, (t - PORTAL_DELAY) / 1.2) : 1)
+    wave.current!.scale.setScalar(size * (0.9 + w * 1.2))
+    mats.wave.opacity = k * (1 - w) * 0.9
+  })
+
+  return (
+    <group ref={g} visible={false}>
+      <mesh ref={glow} geometry={plane} material={mats.glow} renderOrder={997} />
+      <mesh ref={wave} geometry={plane} material={mats.wave} renderOrder={998} />
+      <mesh ref={ring} geometry={plane} material={mats.ring} renderOrder={999} />
+    </group>
+  )
 }
 
 function easeInOutCubic(t: number) {
@@ -240,7 +377,21 @@ export default function Bird() {
     }
     const farFromPerch = g ? g.position.distanceTo(TREE_PERCH) > 1.5 : false
     s.flight = FLIGHTS[birdPhase] ?? (birdPhase === 'idle' && farFromPerch ? RETURN_FLIGHT : null)
-  }, [birdPhase, clock, tmp])
+    if (birdPhase === 'flying_to_hand' && g) {
+      // A golden ring of light opens in the sky ahead of you; the phoenix comes out of it
+      camera.getWorldDirection(tmp.look)
+      tmp.look.y = 0
+      if (tmp.look.lengthSq() < 1e-4) tmp.look.set(0, 0, -1)
+      tmp.look.normalize()
+      pickLanding(playerPos.x, playerPos.z, Math.atan2(tmp.look.x, tmp.look.z), landing)
+      portal.pos.set(playerPos.x + tmp.look.x * 20, playerPos.y + 15, playerPos.z + tmp.look.z * 20)
+      g.position.copy(portal.pos)
+      s.from.copy(portal.pos)
+      tmp.trail.forEach((v) => v.copy(portal.pos))
+      portal.t = 0
+      s.start = clock.elapsedTime + PORTAL_DELAY
+    }
+  }, [birdPhase, clock, tmp, camera])
 
   useFrame((state, rawDt) => {
     const g = root.current
@@ -252,13 +403,17 @@ export default function Bird() {
     const s  = st.current
     const { target, ctrl, prev, look, dummy, m } = tmp
 
-    // Destination: your open palm while it listens (it follows your hand as you
-    // walk and look about), or its perch in the Mystic Tree
-    if (HAND_PHASES.has(s.phase)) target.copy(handAnchor)
+    // Destination: the ground in front of you, where it waits to hear your song,
+    // or its perch in the Mystic Tree
+    if (HAND_PHASES.has(s.phase)) target.copy(landing)
     else target.copy(TREE_PERCH)
 
-    const p = s.flight ? Math.min(1, (t - s.start) / s.flight.dur) : 1
+    const p = s.flight ? Math.max(0, Math.min(1, (t - s.start) / s.flight.dur)) : 1
     const flying = !!s.flight && p < 1
+    // While the ring of light is still opening it isn't through yet; then it grows out of the light
+    const calling = s.phase === 'flying_to_hand'
+    g.visible = !(calling && t < s.start)
+    g.scale.setScalar(BIRD_SCALE * (calling ? 0.25 + 0.75 * Math.min(1, Math.max(0, (t - s.start) / 0.7)) : 1))
     prev.copy(g.position)
 
     // ── Position: arcing bezier flight, or settle onto the (moving) target ──
@@ -323,7 +478,7 @@ export default function Bird() {
 
     birdWorldPos.copy(g.position)
     // Dev-only handle for automated checks (removed from production builds)
-    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__rfBird = { bird: birdWorldPos, hand: handAnchor, phase: s.phase, flying }
+    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__rfBird = { bird: birdWorldPos, hand: landing, phase: s.phase, flying }
 
     // ── Golden trail while flying ────────────────────────────────────────────
     const tr = trailRef.current
@@ -349,6 +504,7 @@ export default function Bird() {
 
   return (
     <>
+      <PortalRing />
       <group ref={root} position={TREE_PERCH.toArray()} scale={BIRD_SCALE}>
         <pointLight
           position={[0, 0.15, 0]}
@@ -358,13 +514,13 @@ export default function Bird() {
         />
 
         <group ref={body}>
-          {OWL_URL && (
+          {PHOENIX_URL && (
             <Suspense fallback={null}>
-              <OwlBody url={OWL_URL} />
+              <PhoenixBody url={PHOENIX_URL} />
             </Suspense>
           )}
-          {/* The small procedural bird, used when there's no owl model */}
-          <group visible={!OWL_URL}>
+          {/* The small procedural bird, used when there's no phoenix model */}
+          <group visible={!PHOENIX_URL}>
           {/* Torso, breast, belly */}
           <mesh scale={[0.068, 0.064, 0.12]} material={mats.back} castShadow>
             <sphereGeometry args={[1, 24, 18]} />

@@ -74,7 +74,7 @@ export type Ward = 'salt' | 'iron' | 'sage' | 'charm'
 export const WARDS: { id: Ward; name: string; what: string; cost: Partial<Record<Material, number>> }[] = [
   { id: 'salt', name: 'Salt line', what: 'Laid across the doorway: it can\'t try the handle or push the door open', cost: { stone: 2, herbs: 2 } },
   { id: 'iron', name: 'Iron over the door', what: 'It can\'t knock: the iron burns it', cost: { stone: 3, antler: 1 } },
-  { id: 'sage', name: 'Burning sage', what: 'Smoke at the windows: its whispers and false owl calls fade away', cost: { herbs: 3, feather: 1 } },
+  { id: 'sage', name: 'Burning sage', what: 'Smoke at the windows: its whispers and false calls fade away', cost: { herbs: 3, feather: 1 } },
   { id: 'charm', name: 'Woodcutter\'s charm', what: 'Worn round your neck: your chant works twice as fast', cost: { antler: 1, glowshroom: 1, feather: 2 } },
 ]
 

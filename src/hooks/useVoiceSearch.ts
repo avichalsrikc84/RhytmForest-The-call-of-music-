@@ -41,7 +41,7 @@ export function useVoiceSearch() {
   const summonBird = useCallback(() => {
     setBirdPhase('flying_to_hand')
     // After 2.2s flight animation, land on hand
-    setTimeout(() => setBirdPhase('on_hand'), 2200)
+    setTimeout(() => setBirdPhase('on_hand'), 3500)   // the ring of light opens (1.1 s), then the phoenix flies down (2.4 s)
   }, [setBirdPhase])
 
   /** Step 2 — open microphone */

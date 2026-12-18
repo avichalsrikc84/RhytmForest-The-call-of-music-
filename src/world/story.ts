@@ -28,11 +28,11 @@ export interface Page {
  * in the forest, two choices that matter, and three endings:
  *
  *   The Binding — you chant at the tree until it answers. The Chalawa is
- *                 bound; the owl stays with you. (the default)
- *   Release     — you found the owl's secret (page 12) and the flute (page
+ *                 bound; the phoenix stays with you. (the default)
+ *   Release     — you found the phoenix's secret (page 12) and the flute (page
  *                 14), and on the last night you PLAY the flute at the roots
  *                 instead of chanting. The Chalawa was once the woodcutter;
- *                 the music frees him, and the owl flies home.
+ *                 the music frees him, and the phoenix flies home.
  *   Taken       — you ANSWER its call on the last night (open the door when
  *                 it speaks in Meera's voice). It takes your place; you
  *                 become the next thing that knocks.
@@ -120,12 +120,12 @@ export const PAGES: Page[] = [
     ],
   },
   {
-    id: 9, title: 'The owl', at: { x: 6.5, z: 13.5 }, after: 5,
+    id: 9, title: 'The phoenix', at: { x: 6.5, z: 13.5 }, after: 5,
     hint: 'South, past where you first woke up, out among the ferns.',
     text: [
-      'The morning after, an owl came and sat on our roof. It would not leave. It let me hold it. Owls never let you hold them.',
+      'The morning after, a phoenix came out of a ring of golden light and sat on our roof. It would not leave. It let me hold it. A phoenix never lets anyone hold it.',
       'It brings me things. His flute reed. His tobacco tin. It looks at me the way Baba did when he thought I wasn\'t looking.',
-      'Dadi says I\'m a silly girl. But when I sing, the owl closes its eyes and listens. And when I ask it for a song, it flies to the tree and brings one back.',
+      'Dadi says I\'m a silly girl. But when I sing, the phoenix closes its eyes and listens. And when I ask it for a song, it flies to the tree and brings one back.',
       'Baba didn\'t fail. He just did it alone. You must not be alone, and you must not be afraid.',
       'I\'m going to Amma\'s pond tomorrow, deep in the forest. Baba once said the Chalawa never goes near it. I want to know why.',
     ],
@@ -164,7 +164,7 @@ export const PAGES: Page[] = [
     id: 13, title: 'The den', at: { x: 92, z: 62 }, after: 8,
     hint: 'Far to the east, follow the cairns to the foxes\' den under the roots.',
     text: [
-      'There was a fox in the den, and the fox had Baba\'s flute in its mouth. The finished one. It dropped it at my feet and backed away, and the owl came down from the trees and sat on the roots, watching.',
+      'There was a fox in the den, and the fox had Baba\'s flute in its mouth. The finished one. It dropped it at my feet and backed away, and the phoenix came down from the trees and sat on the roots, watching.',
       'Baba finished it. Before the red moon. Before he went to the tree.',
       'He wasn\'t going to chant. He was going to play.',
       'I have it now. I will leave it for you by the fire, with Dadi\'s last words.',
@@ -198,7 +198,7 @@ export const PAGES: Page[] = [
     text: [
       'If you can read this, the tree answered you, and the Chalawa is gone from this valley.',
       'I hid this last page inside the tree\'s roots. Only the tree could give it to you.',
-      'Look after the animals. Play music by the fire every night, like Baba did. And tell the owl thank you, from me.',
+      'Look after the animals. Play music by the fire every night, like Baba did. And tell the phoenix thank you, from me.',
       'He can rest now.',
       'Meera',
     ],
@@ -212,7 +212,7 @@ export const ENDINGS: Record<EndingId, { title: string; text: string[] }> = {
     text: [
       'The tree answered. Gold light poured out of its roots and the Chalawa came apart like mist in the sun, shrieking, pulled down into the earth.',
       'It is bound now, forever, under Dadi\'s tree. The nights will be quiet.',
-      'The owl stays on your roof. Sometimes, when you play music by the fire, it closes its eyes and listens, the way Meera said.',
+      'The phoenix stays near your roof. Sometimes, when you play music by the fire, it closes its eyes and listens, the way Meera said.',
       'You will never know who it was. Maybe that is a mercy.',
     ],
   },
@@ -221,8 +221,8 @@ export const ENDINGS: Record<EndingId, { title: string; text: string[] }> = {
     text: [
       'You put Baba\'s flute to your lips at the roots, and you played. Not well. It didn\'t matter.',
       'The Chalawa stopped. It stood at the edge of the roots and listened, and its long hands came down, and slowly it was not so tall. Not so thin. A man stood in the mist, barefoot, with his head bowed.',
-      'He looked at the cabin, and at the owl on its roof, and he smiled. Then he walked into the trees, and the mist went with him, and the red went out of the moon.',
-      'In the morning the owl was back on your roof, blinking in the sun, just an owl now. On the porch there was a feather, and Meera\'s shawl, folded. Somewhere deep in the forest, someone is playing a flute.',
+      'He looked at the cabin, and at the phoenix on its roof, and he smiled. Then he walked into the trees, and the mist went with him, and the red went out of the moon.',
+      'In the morning the phoenix was back on your roof, glowing in the sun, quiet and calm. On the porch there was a feather, and Meera\'s shawl, folded. Somewhere deep in the forest, someone is playing a flute.',
     ],
   },
   taken: {
@@ -240,7 +240,7 @@ export const ENDINGS: Record<EndingId, { title: string; text: string[] }> = {
       'The lights stopped where the moss gave way to gravel. One of them came close, close enough to see: a woman\'s face, smiling, and then only light.',
       'A truck went by with its headlights on, and the wind of it smelled of diesel and rain and the whole wide world.',
       'Pinned to the road sign was a page torn from a diary. "If you got here, you lasted six nights, like me. The lights were them: Amma, Baba and Dadi. They walked me out too. I\'m sorry I couldn\'t wait for you. Meera"',
-      'Behind you, the forest was quiet. Somewhere deep in it an owl called once, and the lights went back into the trees, to wait for the next one who lasts.',
+      'Behind you, the forest was quiet. Somewhere deep in it a phoenix sang once, and the lights went back into the trees, to wait for the next one who lasts.',
       'You survived six days.',
     ],
   },

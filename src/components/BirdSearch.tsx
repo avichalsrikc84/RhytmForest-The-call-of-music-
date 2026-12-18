@@ -5,10 +5,10 @@ import styles from './BirdSearch.module.css'
 
 const PHASE_MESSAGES: Record<string, string> = {
   idle:            '',
-  flying_to_hand:  'A forest spirit hears your call…',
-  on_hand:         'Speak your song into the forest',
+  flying_to_hand:  'A ring of golden light opens in the sky…',
+  on_hand:         'The phoenix has landed. Speak your song to it',
   listening:       'Listening…',
-  flying_to_tree:  'The bird carries your wish to the Ancient Tree…',
+  flying_to_tree:  'The phoenix carries your wish to the Ancient Tree…',
   perched:         'The Ancient Tree awakens…',
   song_descending: 'Music descends from the skies ✨',
 }

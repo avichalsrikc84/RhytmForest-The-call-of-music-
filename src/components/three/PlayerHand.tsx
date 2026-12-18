@@ -249,10 +249,9 @@ function RealArms({ url }: { url: string }) {
     r.quaternion.copy(camera.quaternion)
 
     const { hand, food: kind } = useAnimals.getState()
-    // You hold out your open hand when you call the owl, and it lands on your palm
-    const birdOn = RAISED.has(useForestStore.getState().birdPhase)
+    // (The phoenix lands on the ground in front of you, so calling it doesn't raise a hand)
     const want: ArmPose = useNight.getState().chanting ? 'pray'
-      : hand === 'feed' || birdOn ? 'palm' : hand === 'place' ? 'place' : hand === 'pet' ? 'pet' : 'none'
+      : hand === 'feed' ? 'palm' : hand === 'place' ? 'place' : hand === 'pet' ? 'pet' : 'none'
     const s = state.current
     s.raise += ((want === 'none' ? 0 : 1) - s.raise) * (1 - Math.exp(-5 * dt))
     const k = smooth(THREE.MathUtils.clamp(s.raise, 0, 1))

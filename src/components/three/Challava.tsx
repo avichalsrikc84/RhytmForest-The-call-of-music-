@@ -376,7 +376,7 @@ function lureText(l: Lure) {
     case 'disguise': return `${friend[0].toUpperCase()}${friend.slice(1)} is standing outside, staring at the door. It hasn't blinked.`
     case 'scratch': return 'Something is scraping along the walls…'
     case 'roof': return D.lureT < 6 ? 'Something heavy is climbing the back wall… now it\'s on the roof.' : 'The roof creaks… right above you.'
-    case 'owl': return 'Your owl is hooting from the roof… but your owl sleeps in the Mystic Tree.'
+    case 'owl': return 'Your phoenix is singing from the roof… but your phoenix sleeps in the Mystic Tree.'
     case 'fakeLeave': return 'The knocking has stopped. Slow footsteps fade into the forest…'
     default: return 'It\'s quiet… too quiet. Stay inside.'
   }
