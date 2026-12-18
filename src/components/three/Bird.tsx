@@ -7,6 +7,7 @@ import { useForestStore } from '../../store/useForestStore'
 import type { BirdPhase } from '../../store/useForestStore'
 import { birdWorldPos, playerPos } from '../../world/shared'
 import { MYSTIC_TREE_XZ, terrainHeight, CABIN } from '../../world/layout'
+import { handAnchor } from '../../world/shared'
 import { ANIMAL_URLS } from '../../world/animals'
 import { extendLoader } from './Animals'
 
@@ -251,8 +252,9 @@ export default function Bird() {
     const s  = st.current
     const { target, ctrl, prev, look, dummy, m } = tmp
 
-    // Destination: the middle of the cabin roof while it listens, or the tree perch.
-    if (HAND_PHASES.has(s.phase)) target.copy(ROOF_PERCH)
+    // Destination: your open palm while it listens (it follows your hand as you
+    // walk and look about), or its perch in the Mystic Tree
+    if (HAND_PHASES.has(s.phase)) target.copy(handAnchor)
     else target.copy(TREE_PERCH)
 
     const p = s.flight ? Math.min(1, (t - s.start) / s.flight.dur) : 1
@@ -320,6 +322,8 @@ export default function Bird() {
     legs.current.visible = s.fold > 0.5
 
     birdWorldPos.copy(g.position)
+    // Dev-only handle for automated checks (removed from production builds)
+    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__rfBird = { bird: birdWorldPos, hand: handAnchor, phase: s.phase, flying }
 
     // ── Golden trail while flying ────────────────────────────────────────────
     const tr = trailRef.current

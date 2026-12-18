@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { create } from 'zustand'
@@ -9,6 +9,7 @@ import { deepColliders } from '../../world/deepForest'
 import { escapeReady } from '../../world/objectives'
 import { useSurvival } from '../../world/survival'
 import { CLUES } from '../../world/survival'
+import { useCraft } from '../../world/crafting'
 import { addSpot } from '../../world/interact'
 import { useNarration } from '../../world/narration'
 import { useNight, night } from '../../world/night'
@@ -175,6 +176,9 @@ function roadTexture() {
   return t
 }
 export function Highway({ truck }: { truck: React.MutableRefObject<THREE.Group | null> }) {
+  const hazardL = useRef<THREE.Mesh>(null), hazardR = useRef<THREE.Mesh>(null)
+  // The abandoned car's hazard lights blink
+  useFrame((st) => { const on = Math.floor(st.clock.elapsedTime * 1.6) % 2 === 0; if (hazardL.current) hazardL.current.visible = on; if (hazardR.current) hazardR.current.visible = on })
   const tex = useMemo(() => roadTexture(), [])
   const mats = useMemo(() => {
     const mk = (p: THREE.MeshStandardMaterialParameters) => { const m = new THREE.MeshStandardMaterial(p); m.userData.rfNoLift = true; return m }
@@ -189,6 +193,10 @@ export function Highway({ truck }: { truck: React.MutableRefObject<THREE.Group |
       body: mk({ color: '#b8452f', roughness: 0.45, metalness: 0.3 }),
       cab: mk({ color: '#2d3d52', roughness: 0.35, metalness: 0.4 }),
       tyre: mk({ color: '#151515', roughness: 0.9 }),
+      glass: mk({ color: '#6f8792', roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.45 }),
+      bench: mk({ color: '#6b5337', roughness: 0.85 }),
+      carBody: mk({ color: '#4a6a7a', roughness: 0.55, metalness: 0.45 }),
+      hazard: new THREE.MeshBasicMaterial({ color: '#ff9a1a', toneMapped: false }),
       head: new THREE.MeshBasicMaterial({ color: '#fff6dd', toneMapped: false }),
       tail: new THREE.MeshBasicMaterial({ color: '#ff3020', toneMapped: false }),
     }
@@ -226,6 +234,33 @@ export function Highway({ truck }: { truck: React.MutableRefObject<THREE.Group |
         <mesh material={mats.white} position={[0, 2.4, 0.07]}><boxGeometry args={[2.2, 0.03, 0.01]} /></mesh>
         <mesh material={mats.white} position={[-0.9, 1.3, 0.06]} rotation={[0, 0, 0.08]}><planeGeometry args={[0.2, 0.27]} /></mesh>
       </group>
+      {/* A bus shelter on the forest side, a timetable nobody has updated in years */}
+      <group position={[-6.4, 0, 14]} rotation={[0, Math.PI / 2, 0]}>
+        {[-1.3, 1.3].map((x) => <mesh key={x} material={mats.pole} position={[x, 1.2, -0.5]} castShadow><boxGeometry args={[0.08, 2.4, 0.08]} /></mesh>)}
+        <mesh material={mats.pole} position={[0, 2.42, -0.15]} castShadow><boxGeometry args={[2.9, 0.06, 1.0]} /></mesh>
+        <mesh material={mats.glass} position={[0, 1.25, -0.62]}><boxGeometry args={[2.6, 2.2, 0.03]} /></mesh>
+        <mesh material={mats.bench} position={[0, 0.48, -0.42]} castShadow><boxGeometry args={[2.2, 0.06, 0.38]} /></mesh>
+        <mesh material={mats.sign} position={[1.6, 2.0, -0.1]}><cylinderGeometry args={[0.24, 0.24, 0.04, 16]} /></mesh>
+        <mesh material={mats.pole} position={[1.6, 1.0, -0.1]}><cylinderGeometry args={[0.03, 0.03, 2.0, 6]} /></mesh>
+      </group>
+      {/* An old car pulled onto the verge, abandoned, its hazard lights still blinking */}
+      <group position={[-5.4, 0, -26]} rotation={[0, 0.08, 0]}>
+        <mesh material={mats.carBody} position={[0, 0.62, 0]} castShadow><boxGeometry args={[1.75, 0.7, 4.2]} /></mesh>
+        <mesh material={mats.carBody} position={[0, 1.18, -0.2]} castShadow><boxGeometry args={[1.6, 0.5, 2.2]} /></mesh>
+        <mesh material={mats.glass} position={[0, 1.18, -0.2]}><boxGeometry args={[1.62, 0.42, 2.0]} /></mesh>
+        {[[-0.82, 1.35], [0.82, 1.35], [-0.82, -1.35], [0.82, -1.35]].map(([x, z], i) => (
+          <mesh key={i} material={mats.tyre} position={[x, 0.33, z]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.33, 0.33, 0.22, 14]} /></mesh>
+        ))}
+        <mesh ref={hazardL} material={mats.hazard} position={[-0.68, 0.72, -2.11]}><boxGeometry args={[0.24, 0.12, 0.02]} /></mesh>
+        <mesh ref={hazardR} material={mats.hazard} position={[0.68, 0.72, -2.11]}><boxGeometry args={[0.24, 0.12, 0.02]} /></mesh>
+      </group>
+      {/* Distance signs along the far verge */}
+      {[[-60, 'Town 12 km'], [70, 'Forest Road ends']].map(([z, _], i) => (
+        <group key={i} position={[6.9, 0, z as number]}>
+          <mesh material={mats.pole} position={[0, 1.1, 0]}><cylinderGeometry args={[0.04, 0.04, 2.2, 6]} /></mesh>
+          <mesh material={mats.white} position={[0, 2.1, 0]}><boxGeometry args={[0.05, 0.5, 1.3]} /></mesh>
+        </group>
+      ))}
       {/* The truck that goes by */}
       <group ref={truck} position={[-2.1, 0, -200]}>
         <mesh material={mats.body} position={[0, 2.0, -2.2]} castShadow><boxGeometry args={[2.4, 2.6, 8.5]} /></mesh>
@@ -244,6 +279,9 @@ export function Highway({ truck }: { truck: React.MutableRefObject<THREE.Group |
 export default function Escape() {
   const scene = useThree((s) => s.scene)
   const stage = useEscape((s) => s.stage)
+  // (Free play: the road is a real place; it's drawn once you're within reach of it)
+  const [nearRoad, setNearRoad] = useState(false)
+  const freeT = useRef({ check: 0, truckT: -1, gap: 8, dir: 1, snd: null as ReturnType<typeof truckSound> })
   const E = useRef({ t: 0, s: 0, path: null as { x: number; z: number }[] | null, music: null as ReturnType<typeof startMusic>, truck: null as ReturnType<typeof truckSound>, truckT: -1, look: 0, fogC: new THREE.Color(), checkT: 0 })
   const spirits = useRef<THREE.Group>(null)
   const truck = useRef<THREE.Group | null>(null)
@@ -261,6 +299,42 @@ export default function Escape() {
   const moteMat = useMemo(() => { const m = new THREE.SpriteMaterial({ map: tex.core, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0.6 }); m.userData.rfNoLift = true; return m }, [tex])
   /** Each spirit's state: where it is, where it's going, how bright. */
   const sp = useMemo(() => Array.from({ length: SPIRITS }, (_, i) => ({ x: MEET.x, y: 1.4, z: MEET.z, a: 0, ph: i * 1.7, trail: Array.from({ length: MOTES }, () => new THREE.Vector3(MEET.x, 1.4, MEET.z)) })), [])
+
+  // The roadside (free play): search the abandoned car, read the bus timetable
+  useEffect(() => {
+    const at = (lx: number, lz: number) => {
+      const c = Math.cos(ROAD.yaw), s = Math.sin(ROAD.yaw)
+      return { x: ROAD.x + lx * c + lz * s, z: ROAD.z - lx * s + lz * c }
+    }
+    const car = at(-5.4, -26), stop = at(-6.4, 14)
+    let searched = false
+    const offs = [
+      addSpot({
+        id: 'roadcar', x: car.x, z: car.z, r: 3.2,
+        label: () => (isFree() ? (searched ? 'Look into the abandoned car' : 'Search the abandoned car') : null),
+        act: () => {
+          if (!searched) {
+            searched = true
+            useCraft.getState().add('berries', 3)
+            useSurvival.getState().setFlask(3)
+            useNarration.getState().tell({ title: 'The abandoned car', tone: 'story', lines: [
+              'The doors aren\'t locked. On the passenger seat: a road map with the forest circled in red pen, a thermos (still full), and a bag of dried fruit.',
+              'On the dashboard, a photo of a girl with a fox cub in her arms. On the back, in pencil: "Meera, first spring." The keys are still in the ignition. The battery is long dead.',
+            ] })
+          } else useNarration.getState().tell({ title: 'The abandoned car', tone: 'story', lines: ['The hazard lights tick on and off. They\'ve been doing it, somehow, for years.'] })
+        },
+      }),
+      addSpot({
+        id: 'busstop', x: stop.x, z: stop.z, r: 3,
+        label: () => (isFree() ? 'Read the bus timetable' : null),
+        act: () => useNarration.getState().tell({ title: 'Forest Road · Stop 14', tone: 'story', lines: [
+          'Weekdays: 7:10, 12:40, 18:05. Sundays: no service.',
+          'Someone has scratched underneath, small: "the 18:05 never comes after the sixth day. Walk."',
+        ] }),
+      }),
+    ]
+    return () => offs.forEach((o) => o())
+  }, [])
 
   // The lights wait by Dadi's tree: E (near them) to follow
   useEffect(() => addSpot({
@@ -311,6 +385,25 @@ export default function Escape() {
           window.setTimeout(() => { if (!E.current.path) E.current.path = relaxedPath() }, 1500)
         }
       }
+    }
+    // ── Free play: the road, and traffic going by now and then ──
+    if (isFree() && st.stage === 'idle') {
+      const F = freeT.current
+      F.check -= dt
+      const dRoad = Math.abs((playerPos.x - ROAD.x) * ROAD.toForest.x + (playerPos.z - ROAD.z) * ROAD.toForest.z)
+      if (F.check <= 0) { F.check = 1; const n = dRoad < 210; if (n !== nearRoad) setNearRoad(n) }
+      if (nearRoad) {
+        if (F.truckT < 0) { F.gap -= dt; if (F.gap <= 0) { F.truckT = 0; F.dir = Math.random() < 0.5 ? 1 : -1; F.snd = truckSound(ROAD.x, ROAD.z) } }
+        else {
+          F.truckT += dt
+          const along = (-200 + F.truckT * 22) * F.dir
+          if (truck.current) { truck.current.position.set(F.dir > 0 ? -2.1 : 2.1, 0, along); truck.current.rotation.y = F.dir > 0 ? 0 : Math.PI }
+          const wx = ROAD.x + ROAD.dir.x * along, wz = ROAD.z + ROAD.dir.z * along
+          const pd = Math.hypot(wx - playerPos.x, wz - playerPos.z)
+          F.snd?.at(wx, wz, Math.max(0, 1 - pd / 160))
+          if (F.truckT * 22 > 400) { F.snd?.stop(); F.snd = null; F.truckT = -1; F.gap = 18 + Math.random() * 30 }
+        }
+      } else if (F.snd) { F.snd.stop(); F.snd = null; F.truckT = -1 }
     }
     const g = spirits.current
     if (g) g.visible = st.stage !== 'idle' && st.stage !== 'done'
@@ -467,7 +560,7 @@ export default function Escape() {
           </group>
         ))}
       </group>
-      {(stage === 'walk' || stage === 'road' || stage === 'done') && <Highway truck={truck} />}
+      {(stage === 'walk' || stage === 'road' || stage === 'done' || nearRoad) && <Highway truck={truck} />}
     </>
   )
 }

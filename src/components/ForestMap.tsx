@@ -1,4 +1,5 @@
 import { isFree } from '../world/mode'
+import { routePoint, ROAD_AT } from '../world/escapeRoute'
 import { useEffect, useRef, useState } from 'react'
 import { drawMap, unproject, compass, distTo, PLACE_ICON, type View } from './mapDraw'
 import { PLACES, usePlaces } from '../world/places'
@@ -156,6 +157,8 @@ export function BigMap({ width }: { width: number }) {
     { key: 'tree', icon: '🌳', name: 'The Mystic Tree', x: MYSTIC_TREE_XZ.x, z: MYSTIC_TREE_XZ.z, note: '' },
     ...PLACES.map((p) => ({ key: p.id, icon: PLACE_ICON[p.id], name: p.name, x: p.x, z: p.z, note: found.includes(p.id) ? '' : 'not visited' })),
     ...(page ? [{ key: 'page', icon: '📜', name: `Meera's page ${page.id}`, x: page.at.x, z: page.at.z, note: '' }] : []),
+    // (Free play: the road at the forest's edge is somewhere you can walk to)
+    ...(isFree() ? [{ key: 'road', icon: '🛣️', name: 'The highway', x: routePoint(ROAD_AT - 6).x, z: routePoint(ROAD_AT - 6).z, note: 'far to the south' }] : []),
   ]
 
   return (

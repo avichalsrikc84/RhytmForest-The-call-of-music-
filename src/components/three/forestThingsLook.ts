@@ -32,6 +32,7 @@ let _mats: ReturnType<typeof makeMats> | null = null
 export const thingMats = () => (_mats ??= makeMats())
 function makeMats() {
   const P = '/textures/cabin/weathered_planks_'
+  const W = '/textures/cabin/rustic_stone_wall_'
   const G = '/textures/ground/forest_ground_04_'
   return {
     bark: barkMaterial('#8f7f70'),
@@ -39,6 +40,14 @@ function makeMats() {
     planks: lift(new THREE.MeshStandardMaterial({ map: tex(P + 'diff.jpg', true), normalMap: tex(P + 'nor.jpg', false), roughnessMap: tex(P + 'rough.jpg', false), color: '#c9b49a', roughness: 1 })),
     soil: lift(new THREE.MeshStandardMaterial({ map: tex(G + 'diff.jpg', true, 0.6), normalMap: tex(G + 'nor.jpg', false, 0.6), roughnessMap: tex(G + 'rough.jpg', false, 0.6), color: '#9a8a7a', roughness: 1 })),
     endGrain: lift(new THREE.MeshStandardMaterial({ map: endGrainTexture(), roughness: 0.95 })),
+    stoneWall: lift(new THREE.MeshStandardMaterial({ map: tex(W + 'diff.jpg', true), normalMap: tex(W + 'nor.jpg', false), roughnessMap: tex(W + 'rough.jpg', false), color: '#b9b2a6', roughness: 1 })),
+    water: lift(new THREE.MeshStandardMaterial({ color: '#16242a', roughness: 0.08, metalness: 0.4 })),
+    iron: lift(new THREE.MeshStandardMaterial({ color: '#3a3532', metalness: 0.7, roughness: 0.55 })),
+    flame: lift(new THREE.MeshBasicMaterial({ color: '#ffb760', toneMapped: false })),
+    wax: lift(new THREE.MeshStandardMaterial({ color: '#efe4c8', roughness: 0.6, emissive: '#ff9a3a', emissiveIntensity: 0.0 })),
+    glowSprite: lift(new THREE.SpriteMaterial({ map: glowTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })),
+    paleCap: lift(new THREE.MeshStandardMaterial({ color: '#d8c39a', roughness: 0.65 })),
+    moss: lift(new THREE.MeshStandardMaterial({ color: '#4f6e2f', roughness: 1 })),
     hollow: lift(new THREE.MeshStandardMaterial({ color: '#1b130c', roughness: 1, side: THREE.BackSide })),
     brass: lift(new THREE.MeshStandardMaterial({ color: '#c9a24e', metalness: 0.85, roughness: 0.32 })),
     cord: lift(new THREE.MeshStandardMaterial({ color: '#d8cdb0', roughness: 0.9 })),
@@ -56,6 +65,13 @@ function makeMats() {
 }
 
 // ── Painted textures ─────────────────────────────────────────────────────────
+function glowTexture() {
+  return canvas(64, 64, (g) => {
+    const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32)
+    grd.addColorStop(0, 'rgba(255,200,120,0.95)'); grd.addColorStop(0.3, 'rgba(255,150,60,0.35)'); grd.addColorStop(1, 'rgba(0,0,0,0)')
+    g.fillStyle = grd; g.fillRect(0, 0, 64, 64)
+  })
+}
 function canvas(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h
   draw(c.getContext('2d')!)
@@ -199,7 +215,43 @@ function makeShapes() {
   const head = new THREE.PlaneGeometry(0.12, 0.12).rotateX(-Math.PI / 2)
   const stem = cyl(0.005, 0.007, 1, 4)
   const berry = new THREE.SphereGeometry(0.036, 12, 9)
-  return { log, ends, inside, sticks, chimePost, tube, cordG, signPost, board, label, mound, digStick, flag, hive, hole, nest, nestBase, fork, egg, head, stem, berry }
+  // ── Stone well: a ring of stone, dark water inside, a little wooden roof and a hanging bucket ──
+  const wellRing = new THREE.CylinderGeometry(0.72, 0.78, 0.85, 20, 1, true).translate(0, 0.425, 0)
+  const wellIn = new THREE.CylinderGeometry(0.6, 0.6, 0.85, 20, 1, true).translate(0, 0.425, 0)
+  const wellTop = new THREE.RingGeometry(0.6, 0.74, 20, 1).rotateX(-Math.PI / 2).translate(0, 0.85, 0)
+  const wellWater = new THREE.CircleGeometry(0.6, 20).rotateX(-Math.PI / 2).translate(0, 0.3, 0)
+  const wellFrame = remapBarkUV(merge([cyl(0.05, 0.06, 1.9, 8).translate(-0.7, 0, 0), cyl(0.05, 0.06, 1.9, 8).translate(0.7, 0, 0), cyl(0.04, 0.04, 1.5, 8).rotateZ(Math.PI / 2).translate(0.75, 1.6, 0)]), false, 1.9, 0.05)
+  const wellRoof = merge([new THREE.BoxGeometry(1.8, 0.04, 0.75).rotateX(0.55).translate(0, 2.05, 0.3), new THREE.BoxGeometry(1.8, 0.04, 0.75).rotateX(-0.55).translate(0, 2.05, -0.3)])
+  const bucket = merge([cyl(0.13, 0.11, 0.24, 12).translate(0, 0.95, 0), new THREE.TorusGeometry(0.13, 0.008, 4, 14, Math.PI).translate(0, 1.19, 0)])
+  const rope = cyl(0.008, 0.008, 0.42, 4).translate(0, 1.19, 0)
+  // ── Wayside shrine: a little roofed box on a post, a candle inside ──
+  const shrinePost = remapBarkUV(cyl(0.06, 0.07, 1.15, 8), false, 1.15, 0.06)
+  const shrineBox = merge([
+    new THREE.BoxGeometry(0.46, 0.04, 0.34).translate(0, 1.15, 0),                          // floor
+    new THREE.BoxGeometry(0.04, 0.42, 0.34).translate(-0.21, 1.36, 0), new THREE.BoxGeometry(0.04, 0.42, 0.34).translate(0.21, 1.36, 0),
+    new THREE.BoxGeometry(0.46, 0.42, 0.03).translate(0, 1.36, -0.155),                       // back
+    new THREE.BoxGeometry(0.56, 0.03, 0.46).rotateZ(0.42).translate(-0.13, 1.63, 0), new THREE.BoxGeometry(0.56, 0.03, 0.46).rotateZ(-0.42).translate(0.13, 1.63, 0),
+  ])
+  const candle = cyl(0.025, 0.025, 0.12, 10).translate(0, 1.17, 0.02)
+  const candleFlame = new THREE.ConeGeometry(0.012, 0.04, 7).translate(0, 1.31, 0.02)
+  // ── Woodpile: split logs stacked between two stakes ──
+  const pileLogs: THREE.BufferGeometry[] = [], pileEnds: THREE.BufferGeometry[] = []
+  for (let row = 0; row < 4; row++) for (let k = 0; k < 5 - row; k++) {
+    const r = 0.09 + ((row * 7 + k * 3) % 4) * 0.008, x = -0.42 + k * 0.21 + row * 0.105, y = r + row * 0.17
+    pileLogs.push(remapBarkUV(new THREE.CylinderGeometry(r, r, 1.0, 9, 1, true).rotateX(Math.PI / 2).translate(x, y, 0), false, 1.0, r))
+    const disc = new THREE.CircleGeometry(r, 9)
+    pileEnds.push(disc.clone().translate(x, y, 0.5), disc.clone().rotateY(Math.PI).translate(x, y, -0.5))
+  }
+  const woodLogs = merge(pileLogs), woodEnds = merge(pileEnds)
+  const stakes = remapBarkUV(merge([cyl(0.03, 0.035, 0.85, 6).translate(-0.62, 0, 0), cyl(0.03, 0.035, 0.85, 6).translate(0.66, 0, 0)]), false, 0.85, 0.03)
+  // ── Mushroom log: a long mossy log on its side, shelf fungus and little caps along it ──
+  const LL = 2.6, LR = 0.3
+  const mLog = remapBarkUV(new THREE.CylinderGeometry(LR * 0.85, LR, LL, 14, 3, false).rotateZ(Math.PI / 2).translate(0, LR * 0.9, 0), false, LL, LR)
+  const mossCap = new THREE.SphereGeometry(LR * 1.02, 14, 6, 0, Math.PI * 2, 0, Math.PI / 3.2).scale(LL / (LR * 2.4), 1, 1).translate(0, LR * 0.62, 0)
+  const shelf = new THREE.SphereGeometry(0.11, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.32, 1)
+  const smallCap = merge([cyl(0.008, 0.01, 0.06, 5), new THREE.SphereGeometry(0.03, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 0.06, 0)])
+  return { wellRing, wellIn, wellTop, wellWater, wellFrame, wellRoof, bucket, rope, shrinePost, shrineBox, candle, candleFlame, woodLogs, woodEnds, stakes, mLog, mossCap, shelf, smallCap, LL, LR,
+    log, ends, inside, sticks, chimePost, tube, cordG, signPost, board, label, mound, digStick, flag, hive, hole, nest, nestBase, fork, egg, head, stem, berry }
 }
 
 /**

@@ -43,6 +43,12 @@ const LORE = [
   'It smells of rain, though the sky is clear. Somewhere a long way off, thunder, and then nothing.',
   'Scratched at the bottom, almost buried: "Follow the lights. Don\'t look back."',
 ]
+const SHRINE_LINES = [
+  'You light the candle in the little shrine. The warmth of it on your hands is more than a candle should give.',
+  'You light a candle. Inside the shrine someone has left a carved wooden deer, worn smooth by hands.',
+  'The candle catches. For a moment you smell woodsmoke and cardamom, like someone\'s kitchen.',
+  'You light the candle and say nothing. It feels like enough.',
+]
 const NEST_LINES = [
   'You part the leaves. Three tiny speckled eggs. You back away quietly.',
   'The nest is empty, lined with soft grey down. The chicks have flown.',
@@ -131,10 +137,39 @@ function actFor(t: Thing) {
       spatialSound('chime', ...at(), { gain: 0.35, rate: 0.5 })
       break
     }
+    case 'well': {
+      // Haul up the bucket: drink, and fill your flask
+      spatialSound('creak', ...at(), { gain: 0.6, rate: 1.4 })
+      window.setTimeout(() => spatialSound('splash', ...at(), { gain: 0.8 }), 900)
+      const s = useSurvival.getState()
+      s.change({ water: 45 }); s.setFlask(3)
+      playPickup()
+      say('You haul up the old bucket. The water is ice-cold and tastes of stone. You drink, and fill your flask.')
+      break
+    }
+    case 'shrine': {
+      markUsed(t)
+      useSurvival.getState().change({ warmth: 18, health: 6 })
+      spatialSound('chime', ...at(), { gain: 0.5, rate: 0.75 })
+      say(pick(SHRINE_LINES))
+      break
+    }
+    case 'woodpile': {
+      markUsed(t); give('wood', 3); playPickup()
+      spatialSound('thud', ...at(), { gain: 0.7 })
+      say('You take an armful of split firewood. (+3 wood) Someone keeps this pile stocked. You never see who.')
+      break
+    }
+    case 'mushlog': {
+      markUsed(t); give('mushroom', 2); playPickup()
+      spatialSound('rustle', ...at(), { gain: 0.5, rate: 0.9 })
+      say('You pick a handful of the pale mushrooms off the mossy log. (+2 mushrooms) They\'ll grow back.')
+      break
+    }
   }
 }
 
-const REACH: Record<ThingType, number> = { bush: 1.9, flowers: 1.6, chime: 1.8, drum: 1.7, dig: 1.7, hive: 2.4, nest: 2.4, sign: 2.2, stone: 2.0 }
+const REACH: Record<ThingType, number> = { bush: 1.9, flowers: 1.6, chime: 1.8, drum: 1.7, dig: 1.7, hive: 2.4, nest: 2.4, sign: 2.2, stone: 2.0, well: 1.9, shrine: 1.6, woodpile: 1.7, mushlog: 2.2 }
 function labelFor(t: Thing): string | null {
   switch (t.type) {
     case 'bush': return ready(t) ? 'Pick berries' : null
@@ -146,6 +181,10 @@ function labelFor(t: Thing): string | null {
     case 'nest': return ready(t) ? 'Peek into the nest' : null
     case 'sign': return 'Read the signpost'
     case 'stone': return 'Touch the old stone'
+    case 'well': return 'Draw water from the well'
+    case 'shrine': return ready(t) ? 'Light a candle at the shrine' : null
+    case 'woodpile': return ready(t) ? 'Take firewood from the pile' : null
+    case 'mushlog': return ready(t) ? 'Pick mushrooms from the mossy log' : null
   }
 }
 
@@ -271,6 +310,45 @@ export default function ForestThings() {
       }
     }
     add('eggs', S.egg, M.speckled, eggs)
+    // Wells
+    const wells = of('well').map((t) => mtx(t.x, groundY(t), t.z, t.rot, 1))
+    add('wellRing', S.wellRing, M.stoneWall, wells, true)
+    add('wellIn', S.wellIn, M.hollow, wells)
+    add('wellTop', S.wellTop, M.stoneWall, wells)
+    add('wellWater', S.wellWater, M.water, wells)
+    add('wellFrame', S.wellFrame, M.bark, wells, true)
+    add('wellRoof', S.wellRoof, M.planks, wells, true)
+    add('bucket', S.bucket, M.planks, wells)
+    add('rope', S.rope, M.cord, wells)
+    // Shrines (the flame only while it's lit)
+    const shrines = of('shrine').map((t) => mtx(t.x, groundY(t), t.z, t.rot, 1))
+    add('shrinePost', S.shrinePost, M.darkBark, shrines, true)
+    add('shrineBox', S.shrineBox, M.planks, shrines, true)
+    add('candle', S.candle, M.wax, shrines)
+    add('candleFlame', S.candleFlame, M.flame, of('shrine').map((t) => (ready(t) ? HIDE : mtx(t.x, groundY(t), t.z, t.rot, 1))))
+    // Woodpiles (shrink to a few logs when you've taken from them)
+    const piles = of('woodpile').map((t) => mtx(t.x, groundY(t), t.z, t.rot, t.s, ready(t) ? t.s : t.s * 0.35, t.s))
+    add('woodLogs', S.woodLogs, M.bark, piles, true)
+    add('woodEnds', S.woodEnds, M.endGrain, piles)
+    add('stakes', S.stakes, M.darkBark, of('woodpile').map((t) => mtx(t.x, groundY(t), t.z, t.rot, t.s)), true)
+    // Mossy logs, with shelf fungus always, and little caps while they're ready
+    const mlogs = of('mushlog').map((t) => mtx(t.x, groundY(t), t.z, t.rot, t.s))
+    add('mLog', S.mLog, M.bark, mlogs, true)
+    add('mossCap', S.mossCap, M.moss, mlogs)
+    const shelfM: THREE.Matrix4[] = [], capM: THREE.Matrix4[] = []
+    for (const t of of('mushlog')) {
+      const y = groundY(t), cs = Math.cos(t.rot), sn = Math.sin(t.rot)
+      for (let k = 0; k < 4; k++) {
+        const along = (-0.9 + k * 0.6) * t.s, side = (k % 2 ? 1 : -1) * S.LR * 0.95 * t.s
+        shelfM.push(mtx(t.x + along * cs + side * sn, y + (0.25 + (k % 2) * 0.12) * t.s, t.z - along * sn + side * cs, t.rot + (k % 2 ? 0 : Math.PI), t.s))
+      }
+      for (let k = 0; k < 9; k++) {
+        const along = (-1.1 + k * 0.27) * t.s, side = ((k * 5) % 3 - 1) * 0.12 * t.s
+        capM.push(ready(t) ? mtx(t.x + along * cs + side * sn, y + S.LR * 1.72 * t.s, t.z - along * sn + side * cs, k, 1 + (k % 3) * 0.25) : HIDE)
+      }
+    }
+    add('shelf', S.shelf, M.paleCap, shelfM)
+    add('smallCaps', S.smallCap, M.paleCap, capM)
     return list
   }
 

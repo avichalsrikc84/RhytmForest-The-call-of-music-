@@ -199,6 +199,8 @@ function WildAnimal({ w }: { w: Wild }) {
       mode: (w.drink ? 'toWater' : 'graze') as Mode, wait: 2 + rng() * 6, t: 0, from: { x: 0, z: 0 },
       v: 0, spd: 0, turn: 0, prevYaw: 0, px: w.x, pz: w.z, lod: 0,
       rest: 0 as 0 | 1 | 2 | 3, restKind: 'lie' as 'lie' | 'sit', rear: 0 as 0 | 1 | 2 | 3,
+      // Getting unstuck: the closest it has come to its target, and for how long it hasn't got closer
+      bestD: Infinity, stuckT: 0, lastTx: NaN, lastTz: NaN,
     }
   }, [w])
   const _deep = useMemo(() => [] as { x: number; z: number; r: number }[], [])
@@ -356,6 +358,21 @@ function WildAnimal({ w }: { w: Wild }) {
       // Only drinkers (and those just leaving the water) go into a place's clearing
       if (inPlaceClearing(nx, nz, 1) && st.mode !== 'toWater' && !(st.mode === 'walk' && inPlaceClearing(st.x, st.z, 1))) { st.tx = st.x - Math.sin(st.yaw) * 10; st.tz = st.z - Math.cos(st.yaw) * 10 }
       else { st.x = nx; st.z = nz }
+      // ── Stuck? (a rock, the water's edge, a trunk) No closer for 3 s: it gives up
+      // on that spot and heads off the other way, out of whatever clearing it's in
+      if (!(Math.abs(st.tx - st.lastTx) < 0.5 && Math.abs(st.tz - st.lastTz) < 0.5)) { st.lastTx = st.tx; st.lastTz = st.tz; st.bestD = d; st.stuckT = 0 }
+      else if (d < st.bestD - 0.25) { st.bestD = d; st.stuckT = 0 }
+      else if ((st.stuckT += dt) > 3) {
+        st.stuckT = 0
+        const place = inPlaceClearing(st.x, st.z, 6)
+        // Away from the pond (or whatever place it's in), else back the way it came, with a twist
+        const a = place ? Math.atan2(st.x - place.x, st.z - place.z) + (st.rng() - 0.5) * 0.8 : st.yaw + Math.PI + (st.rng() - 0.5) * 1.6
+        const r = place ? place.clear + 12 : 8 + st.rng() * 8
+        const ox = place ? place.x : st.x, oz = place ? place.z : st.z
+        st.tx = ox + Math.sin(a) * r; st.tz = oz + Math.cos(a) * r
+        if (st.mode === 'toWater') { st.mode = 'walk'; w.drink = false }
+        st.lastTx = st.tx; st.lastTz = st.tz; st.bestD = Infinity
+      }
     } else {
       st.v = Math.max(0, st.v - 6 * dt)
       if (turnTo !== null && !st.rest) st.yaw += wrap(turnTo - st.yaw) * Math.min(1, dt * 1.6)

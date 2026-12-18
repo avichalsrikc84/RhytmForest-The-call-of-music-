@@ -16,11 +16,15 @@ import { gameClock } from './timeOfDay'
  *  nest     a bird's nest in a low fork: peek in, sometimes find a feather
  *  sign     a signpost that points the way to one of the places, and marks it on your map
  *  stone    an old mossy stone that whispers about the forest
+ *  well     an old stone well: drink, and fill your flask
+ *  shrine   a little wayside shrine: light a candle (warms you, once a day)
+ *  woodpile a stack of cut firewood someone left: take some (it's restocked)
+ *  mushlog  a mossy fallen log with mushrooms growing on it (they grow back)
  *
  * They're laid out the same way every game (seeded), so they're always where
  * you remember them. What you've used is saved.
  */
-export type ThingType = 'bush' | 'flowers' | 'chime' | 'drum' | 'dig' | 'hive' | 'nest' | 'sign' | 'stone'
+export type ThingType = 'bush' | 'flowers' | 'chime' | 'drum' | 'dig' | 'hive' | 'nest' | 'sign' | 'stone' | 'well' | 'shrine' | 'woodpile' | 'mushlog'
 export interface Thing {
   id: number
   type: ThingType
@@ -34,7 +38,7 @@ export interface Thing {
 }
 
 /** How long (forest hours) before a thing is ready again. */
-export const COOLDOWN: Partial<Record<ThingType, number>> = { bush: 14, flowers: 14, hive: 36, nest: 20, dig: 1e9 }
+export const COOLDOWN: Partial<Record<ThingType, number>> = { bush: 14, flowers: 14, hive: 36, nest: 20, dig: 1e9, shrine: 20, woodpile: 24, mushlog: 18 }
 
 const KEY = 'rf.things.v1'
 let used: Record<string, number> = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } })()
@@ -63,19 +67,19 @@ export function getThings(): Thing[] {
   const rng = seededRNG(5150)
   const out: Thing[] = []
   let id = 0
-  const free = (x: number, z: number, pad: number, space: number) => {
+  const free = (x: number, z: number, pad: number, space: number, kind?: ThingType) => {
     if (Math.hypot(x - CAMPFIRE_XZ.x, z - CAMPFIRE_XZ.z) < 11) return false
     if (Math.hypot(x - MYSTIC_TREE_XZ.x, z - MYSTIC_TREE_XZ.z) < 8) return false
     if (inCabinPlot(x, z, 2) || inPlaceClearing(x, z, 5) || onEscapeClearing(x, z, 2.5, 0)) return false
     for (const c of collidersNear(x, z, _near)) if (Math.hypot(x - c.x, z - c.z) < c.r + pad) return false
-    for (const t of out) if (Math.hypot(x - t.x, z - t.z) < space) return false
+    for (const t of out) if (Math.hypot(x - t.x, z - t.z) < (kind ? (t.type === kind ? space : 4) : space)) return false
     return true
   }
-  const ground = (rMin: number, rMax: number, pad: number, space = 5) => {
+  const ground = (rMin: number, rMax: number, pad: number, space = 5, kind?: ThingType) => {
     for (let k = 0; k < 120; k++) {
       const a = rng() * Math.PI * 2, r = rMin + Math.sqrt(rng()) * (rMax - rMin)
       const x = WORLD_CENTER.x + Math.cos(a) * r, z = WORLD_CENTER.z + Math.sin(a) * r
-      if (free(x, z, pad, space)) return { x, z }
+      if (free(x, z, pad, space, kind)) return { x, z }
     }
     return null
   }
@@ -103,6 +107,10 @@ export function getThings(): Thing[] {
   for (let i = 0; i < 9; i++) add('drum', ground(15, 90, 1.3, 12), { n: i })
   for (let i = 0; i < 28; i++) add('dig', ground(14, 98, 1.0, 6))
   for (let i = 0; i < 12; i++) add('stone', ground(18, 96, 1.2, 9), { n: i })
+  for (let i = 0; i < 6; i++) add('well', ground(20, 92, 1.6, 22, 'well'))
+  for (let i = 0; i < 8; i++) add('shrine', ground(16, 95, 1.2, 16, 'shrine'), { n: i })
+  for (let i = 0; i < 10; i++) add('woodpile', ground(14, 90, 1.3, 10, 'woodpile'))
+  for (let i = 0; i < 10; i++) add('mushlog', ground(15, 96, 1.8, 10, 'mushlog'))
   for (let i = 0; i < 8; i++) onTrunk('hive', 2.35)
   for (let i = 0; i < 10; i++) onTrunk('nest', 1.75)
   // A signpost at the start of each trail, pointing the way
