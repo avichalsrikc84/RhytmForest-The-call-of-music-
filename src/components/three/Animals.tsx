@@ -26,7 +26,7 @@ import {
   TRUST_FRIENDLY, TRUST_COMPANION, TRUST_MAX, type Food,
 } from '../../world/animals'
 import { FoodMesh } from './Food'
-import { PoseLayer, Gait, findLegs, lookAt, type LookState } from './animalRig'
+import { PoseLayer, Gait, findLegs, lookAt, findLifeBones, alive, type LookState } from './animalRig'
 import { warmObject } from './Performance'
 
 /**
@@ -417,6 +417,8 @@ interface AnimalState {
   vis: THREE.Vector3               // drawn position (smoothed)
   visYaw: number                   // drawn facing (smoothed)
   visInit: boolean
+  visY: number
+  visP: number
   avX: number; avZ: number         // smoothed avoidance steering
   avSide: number                   // which way it's going round the obstacle ahead
   immobile: boolean                // model can't stand (lying-only file): rests in place
@@ -518,9 +520,10 @@ function Animal({ cfg, url, index, leaveAt, onGone, rare }: AnimalProps) {
       canWalk: hasWalkClip || useGait,
       canLie: motion.canLie,
       layer: new PoseLayer(),
+      life: findLifeBones(model),
     }
   }, [scene, animations, url, cfg.file, cfg.size, cfg.sizeBy, cfg.height, cfg.behaviour, cfg.walk, cfg.run, rare])
-  const { obj, mixer, motion, gait, useGait, immobile, head, neck, canWalk, canLie, layer } = rig
+  const { obj, mixer, motion, gait, useGait, immobile, head, neck, canWalk, canLie, layer, life } = rig
 
   // Its name and story (deer-0 is always Willow, and so on)
   const friend = useMemo(() => friendOf(`${cfg.file}-${index}`, cfg.file), [cfg.file, index])
@@ -554,7 +557,7 @@ function Animal({ cfg, url, index, leaveAt, onGone, rare }: AnimalProps) {
       threat: new THREE.Vector3(), watchPlayer: true, lookT: new THREE.Vector3(),
       glance: null, glanceT: 2 + rng() * 3, look: { yaw: 0, pitch: 0 },
       curious: false, lie: 0, listenT: 0, howlT: 0, slotPos: new THREE.Vector3(), prev: start.clone(),
-      vis: start.clone(), visYaw: yaw, visInit: false, avX: 0, avZ: 0, avSide: 1,
+      vis: start.clone(), visYaw: yaw, visInit: false, visY: NaN, visP: 0, avX: 0, avZ: 0, avSide: 1,
       v: 0, steered: false, spd: 0, turn: 0, prevYaw: yaw, stealth: false, sit: 0, rear: 0, rearT: 0, jumpT: 0, lodT: 0,
       bestD: Infinity, stuckT: 0, stuck: false, lastTx: NaN, lastTz: NaN, jinkT: 0,
     }
@@ -1285,8 +1288,14 @@ function Animal({ cfg, url, index, leaveAt, onGone, rare }: AnimalProps) {
     // tilts with it, instead of its legs going into the ground)
     const fx = Math.sin(st.visYaw) * st.halfLen, fz = Math.cos(st.visYaw) * st.halfLen
     const hF = terrainHeight(st.vis.x + fx, st.vis.z + fz), hB = terrainHeight(st.vis.x - fx, st.vis.z - fz)
-    g.position.set(st.vis.x, st.hop + Math.max(terrainHeight(st.vis.x, st.vis.z), (hF + hB) / 2), st.vis.z)
-    const pitch = Math.max(-0.45, Math.min(0.45, Math.atan2(hB - hF, st.halfLen * 2 || 1)))
+    // (Height and tilt eased, so a bumpy pond bank can't make the body shake)
+    const gyWant = Math.max(terrainHeight(st.vis.x, st.vis.z), (hF + hB) / 2)
+    const gpWant = Math.max(-0.45, Math.min(0.45, Math.atan2(hB - hF, st.halfLen * 2 || 1)))
+    const ke = 1 - Math.exp(-12 * dt)
+    if (Number.isNaN(st.visY)) { st.visY = gyWant; st.visP = gpWant }
+    else { st.visY += (gyWant - st.visY) * ke; st.visP += (gpWant - st.visP) * ke }
+    g.position.set(st.vis.x, st.hop + st.visY, st.vis.z)
+    const pitch = st.visP
     // Leans into its turns when it's moving fast
     const lean = Math.max(-0.05, Math.min(0.05, st.turn * st.spd * 0.007))
     g.rotation.order = 'YXZ'
@@ -1303,6 +1312,8 @@ function Animal({ cfg, url, index, leaveAt, onGone, rare }: AnimalProps) {
     // Head turns toward what it's paying attention to, and nods with the beat
     const nodNow = nod > 0 ? Math.sin((beat.phase + st.idx * 0.13) * Math.PI * 2) * nod : 0
     lookAt(layer, head, neck, st.visYaw, _lat, lookT, st.look, dt, nodNow)
+    // Breathing, a swaying tail and twitching ears while it stands (so none ever looks like a statue)
+    if (dPlayer < 40) alive(layer, life, _lat, performance.now() / 1000 + st.idx * 1.7, st.idx * 2.3, Math.max(0, 1 - st.spd / 0.8))
   })
 
   return (

@@ -14,7 +14,7 @@ import { extendLoader } from './Animals'
 
 /** The messenger is the phoenix (phoenix.glb); without the model, a small bird stands in. */
 const PHOENIX_URL = ANIMAL_URLS.phoenix as string | undefined
-const PHOENIX_SPAN = 1.5       // wingspan in metres
+const PHOENIX_SPAN = 3.6       // wingspan in metres: a large, majestic bird
 
 /** Shared between Bird (sets it) and PhoenixBody (reads it). */
 const owlDrive = { flying: false, flare: 0 }
@@ -136,13 +136,13 @@ const landing = new THREE.Vector3()
 const _near: Collider[] = []
 function pickLanding(px: number, pz: number, yaw: number, out: THREE.Vector3) {
   // Straight ahead if it's clear, else a little to either side, else closer in
-  for (const dist of [2.8, 2.2, 3.4]) for (const da of [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]) {
+  for (const dist of [4.8, 4.0, 5.6]) for (const da of [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]) {
     const x = px + Math.sin(yaw + da) * dist, z = pz + Math.cos(yaw + da) * dist
-    if (inCabinPlot(x, z, 0.8) || pondBlocked(x, z)) continue
-    if (collidersNear(x, z, _near).some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 0.9)) continue
+    if (inCabinPlot(x, z, 1.8) || pondBlocked(x, z)) continue
+    if (collidersNear(x, z, _near).some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 1.7)) continue
     return out.set(x, terrainHeight(x, z) + HAND_LIFT, z)
   }
-  return out.set(px + Math.sin(yaw) * 2.4, terrainHeight(px, pz) + HAND_LIFT, pz + Math.cos(yaw) * 2.4)
+  return out.set(px + Math.sin(yaw) * 3.8, terrainHeight(px, pz) + HAND_LIFT, pz + Math.cos(yaw) * 3.8)
 }
 
 type Flight = { dur: number; arc: number }
@@ -276,7 +276,7 @@ function PortalRing() {
     grp.visible = true
     grp.position.copy(portal.pos)
     grp.quaternion.copy(camera.quaternion)
-    const size = 11
+    const size = 15
     ring.current!.scale.setScalar(size * (0.3 + 0.7 * open) * (1 - 0.12 * close))
     ring.current!.rotation.z = t * 0.45
     glow.current!.scale.setScalar(size * 2.4 * (0.4 + 0.6 * open))

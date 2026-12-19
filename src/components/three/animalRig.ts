@@ -176,3 +176,49 @@ export function lookAt(
   layer.rotateWorld(head, _headLat, -look.pitch + nod)
 }
 const _headLat = new THREE.Vector3()
+
+// ── Life: breathing, tail and ears ───────────────────────────────────────────
+// Some models only ship a near-motionless standing clip (the fox's barely
+// moves), so a still animal looked like a statue. This adds the small things a
+// live one does all the time, on top of whatever the clip says.
+export interface LifeBones { spine: THREE.Bone[]; tail: THREE.Bone[]; ears: THREE.Bone[] }
+
+export function findLifeBones(root: THREE.Object3D): LifeBones {
+  const spine: THREE.Bone[] = [], tail: THREE.Bone[] = [], ears: THREE.Bone[] = []
+  root.traverse((o) => {
+    const b = o as THREE.Bone
+    if (!b.isBone) return
+    const n = b.name
+    // Just the root segments of each chain (Tail1, Tail2…, EarL1, Spine1, Chest): the rest follow
+    if (/^(Rig)?Tail[LMR]?[1-4]_\d+$/i.test(n)) tail.push(b)
+    else if (/^(Rig)?(L|R)?Ear(L|R)?1_\d+$/i.test(n)) ears.push(b)
+    else if (/^(Rig)?(Spine[12]?|Chest)_\d+$/i.test(n)) spine.push(b)
+  })
+  // Only the first three of a tail chain: the tip follows
+  tail.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+  return { spine: spine.slice(0, 6), tail: tail.slice(0, 3), ears: ears.slice(0, 2) }
+}
+
+/**
+ * @param stillness 1 when standing, 0 when moving (the walk has its own motion)
+ */
+export function alive(
+  layer: PoseLayer, bones: LifeBones, lateral: THREE.Vector3, t: number, seed: number, stillness: number,
+) {
+  if (stillness < 0.02) return
+  // Breathing: the ribcage rises and falls, a few times a breath cycle
+  const breath = Math.sin(t * 1.9 + seed) * 0.5 + Math.sin(t * 0.55 + seed * 2) * 0.15
+  for (let i = 0; i < bones.spine.length; i++) {
+    layer.rotateWorld(bones.spine[i], lateral, breath * 0.012 * stillness / Math.sqrt(bones.spine.length))
+  }
+  // Tail: a lazy sway, with a quick flick now and then
+  const flick = Math.max(0, Math.sin(t * 0.37 + seed * 3.1)) ** 24
+  for (let i = 0; i < bones.tail.length; i++) {
+    layer.rotateWorld(bones.tail[i], UP, (Math.sin(t * 0.9 + seed + i * 0.5) * 0.12 + flick * Math.sin(t * 14) * 0.35) * stillness / (i + 1))
+  }
+  // Ears: each twitches now and then, on its own
+  for (let i = 0; i < bones.ears.length; i++) {
+    const tw = Math.max(0, Math.sin(t * (0.23 + i * 0.07) + seed * (4 + i))) ** 30
+    layer.rotateWorld(bones.ears[i], UP, (i ? -1 : 1) * tw * Math.sin(t * 22) * 0.35 * stillness)
+  }
+}

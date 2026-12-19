@@ -17,6 +17,9 @@ import { useSurvival } from '../../world/survival'
 import { difficulty } from '../../world/objectives'
 import { threats, useThreat, warningFor, type Threat } from '../../world/threats'
 import { extendLoader, SPECIES } from './Animals'
+import { PoseLayer, findLifeBones, alive } from './animalRig'
+
+const _lat = new THREE.Vector3()
 import { Motion, fitModel, headBones, type Intent } from './animalMotion'
 import { warmObject } from './Performance'
 import { spatialSound, prepareBeastSounds } from './beastAudio'
@@ -390,17 +393,14 @@ function updateBoars(dt: number, playerVx: number, playerVz: number) {
 }
 
 // ── Snakes, hidden near the trails ───────────────────────────────────────────
-const SEG = 26
-interface Snake { lx: number; lz: number; x: number; z: number; yaw: number; mode: 'hidden' | 'warn' | 'strike' | 'slither' | 'cool'; t: number; tx: number; tz: number; rattle: number; spine: Float32Array; coil: number; rise: number }
+interface Snake { lx: number; lz: number; x: number; z: number; yaw: number; mode: 'hidden' | 'warn' | 'strike' | 'slither' | 'cool'; t: number; tx: number; tz: number; rattle: number; coil: number; rise: number }
 const snakes: Snake[] = (() => {
   const trail = cairns().filter((c) => { const r = Math.hypot(c.x - WORLD_CENTER.x, c.z - WORLD_CENTER.z); return r > 40 && r < 150 })
   const out: Snake[] = []
   for (let i = 3; i < trail.length && out.length < 6; i += 4) {
     const c = trail[i]
     const a = i * 2.39, x = c.x + Math.cos(a) * 1.8, z = c.z + Math.sin(a) * 1.8
-    const spine = new Float32Array(SEG * 2)
-    for (let k = 0; k < SEG; k++) { spine[k * 2] = x; spine[k * 2 + 1] = z }
-    out.push({ lx: x, lz: z, x, z, yaw: a, mode: 'hidden', t: 0, tx: x, tz: z, rattle: 0, spine, coil: 1, rise: 0 })
+    out.push({ lx: x, lz: z, x, z, yaw: a, mode: 'hidden', t: 0, tx: x, tz: z, rattle: 0, coil: 1, rise: 0 })
   }
   return out
 })()
@@ -448,22 +448,6 @@ function updateSnakes(dt: number) {
         if (s.t > 9) s.mode = 'hidden'
         break
     }
-    // The body follows the head, each piece the same distance behind the one before
-    s.spine[0] = s.x; s.spine[1] = s.z
-    for (let k = 1; k < SEG; k++) {
-      const px = s.spine[(k - 1) * 2], pz = s.spine[(k - 1) * 2 + 1]
-      let cx = s.spine[k * 2], cz = s.spine[k * 2 + 1]
-      // Coiled: each piece is pulled toward its place in the coil
-      if (s.coil > 0.01) {
-        const a = s.yaw + Math.PI + k * 0.62, r = 0.05 + k * 0.0105
-        const qx = s.x + Math.sin(a) * r - Math.sin(s.yaw) * 0.06, qz = s.z + Math.cos(a) * r - Math.cos(s.yaw) * 0.06
-        cx += (qx - cx) * Math.min(1, dt * 5 * s.coil); cz += (qz - cz) * Math.min(1, dt * 5 * s.coil)
-      }
-      const dx = cx - px, dz = cz - pz, d = Math.hypot(dx, dz) || 1e-4
-      const gap = 0.05
-      if (s.coil < 0.5 || d > gap * 1.5) { cx = px + (dx / d) * gap; cz = pz + (dz / d) * gap }
-      s.spine[k * 2] = cx; s.spine[k * 2 + 1] = cz
-    }
     const lv = s.mode === 'strike' ? 3 : s.mode === 'warn' ? 2 : 0
     if (lv > worst) { worst = lv; wx = s.x; wz = s.z }
   }
@@ -471,52 +455,55 @@ function updateSnakes(dt: number) {
   else threats.delete('snake')
 }
 
-function SnakeBodies() {
-  const mesh = useRef<THREE.InstancedMesh>(null)
-  const geo = useMemo(() => new THREE.SphereGeometry(1, 10, 7), [])
-  const mat = useMemo(() => { const m = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.05 }); m.userData.rfNoLift = true; return m }, [])
-  const o = useMemo(() => new THREE.Object3D(), [])
-  useEffect(() => {
-    const m = mesh.current
-    if (!m) return
-    // Banded: dark brown and dusty tan, darker head
-    const c = new THREE.Color()
-    for (let s = 0; s < snakes.length; s++) for (let k = 0; k < SEG; k++) {
-      c.set(k < 2 ? '#3a2e1f' : (Math.floor(k / 2) % 2 ? '#6e5b3c' : '#3f3424'))
-      m.setColorAt(s * SEG + k, c)
-    }
-    if (m.instanceColor) m.instanceColor.needsUpdate = true
-  }, [])
-  const idle = useRef(false)
+/** The snakes: real coiled rattlesnake and copperhead models, rising to warn and lunging to strike. */
+const SNAKE_FILES = ['diamondback-rattlesnake', 'copperhead-snake']
+const SNAKE_SIZE = 0.46            // across the coil, metres
+function SnakeModels() {
+  const a = useGLTF(`/models/fauna/${SNAKE_FILES[0]}.glb`)
+  const b = useGLTF(`/models/fauna/${SNAKE_FILES[1]}.glb`)
+  const rigs = useMemo(() => snakes.map((_, i) => {
+    const src = (i % 2 ? b : a).scene
+    const model = src.clone(true)
+    model.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (!m.isMesh) return
+      m.castShadow = true
+      for (const mat of Array.isArray(m.material) ? m.material : [m.material]) mat.userData.rfNoLift = true
+    })
+    const box = new THREE.Box3().setFromObject(src)
+    const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3())
+    const k = SNAKE_SIZE / Math.max(s.x, s.z)
+    model.scale.setScalar(k)
+    model.position.set(-c.x * k, -box.min.y * k, -c.z * k)
+    const g = new THREE.Group()
+    g.rotation.order = 'YXZ'
+    g.add(model)
+    g.visible = false
+    return g
+  }), [a, b])
+  const root = useMemo(() => { const r = new THREE.Group(); rigs.forEach((g) => r.add(g)); return r }, [rigs])
   useFrame(() => {
-    const m = mesh.current
-    if (!m) return
-    // No snake near you: nothing to move (and nothing to send to the graphics card)
-    const any = !cinematic.active && !isFree() && snakes.some((s) => Math.hypot(s.x - playerPos.x, s.z - playerPos.z) < 40)
-    if (!any && idle.current) return
-    idle.current = !any
-    let i = 0
-    for (const s of snakes) {
-      const near = Math.hypot(s.x - playerPos.x, s.z - playerPos.z) < 40 && !cinematic.active
-      for (let k = 0; k < SEG; k++) {
-        if (!near) { o.scale.setScalar(0); o.updateMatrix(); m.setMatrixAt(i++, o.matrix); continue }
-        const x = s.spine[k * 2], z = s.spine[k * 2 + 1]
-        const t = k / (SEG - 1)
-        const r = (k === 0 ? 0.034 : 0.04 * (1 - 0.75 * Math.pow(t, 1.4)) + 0.006)
-        // The front of it rises up to strike (an S of neck), the rest stays on the ground
-        const up = s.rise * Math.max(0, 1 - k / 6) * 0.2 + (s.mode === 'strike' ? Math.max(0, 1 - k / 5) * 0.08 * Math.sin(Math.min(1, s.t / 0.2) * Math.PI) : 0)
-        let fx = x, fz = z
-        if (s.mode === 'strike' && k < 6) { const l = Math.sin(Math.min(1, s.t / 0.25) * Math.PI) * 0.45 * (1 - k / 6); fx += Math.sin(s.yaw) * l; fz += Math.cos(s.yaw) * l }
-        o.position.set(fx, terrainHeight(fx, fz) + r * 0.8 + up + (s.coil > 0.5 ? k * 0.003 : 0), fz)
-        o.scale.set(k === 0 ? r * 1.25 : r, r * 0.8, k === 0 ? r * 1.6 : r)
-        o.rotation.set(0, s.yaw, 0)
-        o.updateMatrix()
-        m.setMatrixAt(i++, o.matrix)
+    snakes.forEach((s, i) => {
+      const g = rigs[i]
+      const near = !cinematic.active && !isFree() && Math.hypot(s.x - playerPos.x, s.z - playerPos.z) < 45
+      // Under the leaves while it slips away (coil goes 1 → 0 → 1 as it vanishes and comes back up)
+      g.visible = near && s.coil > 0.12
+      if (!g.visible) return
+      const sink = (1 - s.coil) * 0.45 + (1 - s.rise) * 0.07
+      let lunge = 0, pitch = 0
+      if (s.mode === 'strike') {
+        const k = Math.sin(Math.min(1, s.t / 0.25) * Math.PI)
+        lunge = k * 0.5; pitch = k * 0.3
       }
-    }
-    m.instanceMatrix.needsUpdate = true
+      // A warning snake sways a little, head up
+      const sway = s.mode === 'warn' ? Math.sin(s.t * 3.2) * 0.12 : 0
+      const x = s.x + Math.sin(s.yaw) * lunge, z = s.z + Math.cos(s.yaw) * lunge
+      g.position.set(x, terrainHeight(x, z) - sink, z)
+      g.rotation.set(pitch, s.yaw, sway)
+      g.scale.setScalar(1 + s.rise * 0.06)
+    })
   })
-  return <instancedMesh ref={mesh} args={[geo, mat, snakes.length * SEG]} frustumCulled={false} receiveShadow />
+  return <primitive object={root} />
 }
 
 // ── One wolf, the bear, a boar: the model following its simulation ──────────
@@ -543,7 +530,7 @@ function Beast({ file, b }: { file: string; b: Sim }) {
     const fit = fitModel(`${url}|${cfg.size}|${cfg.sizeBy}`, model, holder, animations, cfg.size, cfg.sizeBy, head ?? neck)
     const mixer = new THREE.AnimationMixer(model)
     const motion = new Motion(mixer, animations, cfg.file, fit.heightM, { walk: cfg.walk, run: cfg.run }, fit.freeze)
-    return { holder, mixer, motion, len: cfg.sizeBy === 'length' ? cfg.size : cfg.size * 1.02 }
+    return { holder, mixer, motion, len: cfg.sizeBy === 'length' ? cfg.size : cfg.size * 1.02, layer: new PoseLayer(), life: findLifeBones(model) }
   }, [scene, animations, cfg, url])
   const [shown, setShown] = useState(false)
   useEffect(() => {
@@ -570,9 +557,16 @@ function Beast({ file, b }: { file: string; b: Sim }) {
     g.rotation.order = 'YXZ'
     g.rotation.set(0, b.yaw, -Math.max(-0.05, Math.min(0.05, M.turn * M.spd * 0.007)))
     animalBodies.set(b.id, { x: b.x, z: b.z, fx: Math.sin(b.yaw), fz: Math.cos(b.yaw), halfLen: rig.len * 0.42, halfW: Math.max(0.1, rig.len * 0.14) })
+    rig.layer.restore()
     rig.motion.update(dt, b.intent, M.spd, M.turn, b.pace, b.stealth)
     M.lod += dt
     if (pd < 30 || M.lod >= 0.066) { rig.mixer.update(M.lod); M.lod = 0 }
+    // Breathing, tail and ears while it stands (the wolf's standing pose is a single frozen frame)
+    if (pd < 40) {
+      g.updateMatrixWorld(true)
+      _lat.set(Math.cos(b.yaw), 0, -Math.sin(b.yaw))
+      alive(rig.layer, rig.life, _lat, performance.now() / 1000 + b.yaw, b.x * 0.37, Math.max(0, 1 - M.spd / 0.8))
+    }
   })
   return <group ref={root} visible={false}><primitive object={rig.holder} /></group>
 }
@@ -645,7 +639,7 @@ export default function Predators() {
 
   return (
     <>
-      <SnakeBodies />
+      <Suspense fallback={null}><SnakeModels /></Suspense>
       {all.map((b) => near.has(b.id) && (
         <Suspense key={b.id} fallback={null}>
           <Beast file={b.id.split('-')[0]} b={b} />

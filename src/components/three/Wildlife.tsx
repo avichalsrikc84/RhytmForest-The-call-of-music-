@@ -201,6 +201,7 @@ function WildAnimal({ w }: { w: Wild }) {
       rest: 0 as 0 | 1 | 2 | 3, restKind: 'lie' as 'lie' | 'sit', rear: 0 as 0 | 1 | 2 | 3,
       // Getting unstuck: the closest it has come to its target, and for how long it hasn't got closer
       bestD: Infinity, stuckT: 0, lastTx: NaN, lastTz: NaN,
+      gy: NaN, gp: 0,
     }
   }, [w])
   const _deep = useMemo(() => [] as { x: number; z: number; r: number }[], [])
@@ -266,7 +267,12 @@ function WildAnimal({ w }: { w: Wild }) {
           want = left > 14 ? M.pace('sprint') : left > 6 ? M.pace('run') : M.pace('trot')
           if (cfg.file === 'bear') want = Math.min(want, M.pace('trot'))
           intent = 'run'
-          if (left < 1.5 || st.t > 9) { if (fear) { st.t = 0; fleeFrom(45) } else { st.mode = 'alert'; st.t = 0 } }
+          if (left < 1.5 || st.t > 9) {
+            // Still close to you: keeps going, instead of stopping and bolting again (that looked like a run cycle repeating)
+            if (fear) { st.t = 0; fleeFrom(45) }
+            else if (pd < bolt * 1.7) { st.t = 0; fleeFrom(36) }
+            else { st.mode = 'alert'; st.t = 0 }
+          }
           break
         }
         case 'toWater': {
@@ -356,7 +362,18 @@ function WildAnimal({ w }: { w: Wild }) {
       const pp = pondPushOut(nx, nz, rig.len * 0.3)
       nx = pp.x; nz = pp.z
       // Only drinkers (and those just leaving the water) go into a place's clearing
-      if (inPlaceClearing(nx, nz, 1) && st.mode !== 'toWater' && !(st.mode === 'walk' && inPlaceClearing(st.x, st.z, 1))) { st.tx = st.x - Math.sin(st.yaw) * 10; st.tz = st.z - Math.cos(st.yaw) * 10 }
+      // (An animal already inside one, walking or fleeing, is free to leave it)
+      const inside = inPlaceClearing(st.x, st.z, 1)
+      if (inPlaceClearing(nx, nz, 1) && st.mode !== 'toWater' && !((st.mode === 'walk' || st.mode === 'flee') && inside)) {
+        // Turned back at the edge: heads off along it, away from you, rather than turning round
+        // to face you (which made it spin on the spot)
+        const pl = inPlaceClearing(nx, nz, 1)
+        const outA = pl ? Math.atan2(st.x - pl.x, st.z - pl.z) : st.yaw + Math.PI
+        const awayA = Math.atan2(st.x - playerPos.x, st.z - playerPos.z)
+        const sx = Math.sin(outA) + Math.sin(awayA) * 0.6, sz = Math.cos(outA) + Math.cos(awayA) * 0.6
+        const sl = Math.hypot(sx, sz) || 1
+        st.tx = st.x + (sx / sl) * 14; st.tz = st.z + (sz / sl) * 14
+      }
       else { st.x = nx; st.z = nz }
       // ── Stuck? (a rock, the water's edge, a trunk) No closer for 3 s: it gives up
       // on that spot and heads off the other way, out of whatever clearing it's in
@@ -384,8 +401,14 @@ function WildAnimal({ w }: { w: Wild }) {
     // height under its front and back legs, never its middle alone
     const hl = rig.len * 0.38, fx = Math.sin(st.yaw) * hl, fz = Math.cos(st.yaw) * hl
     const hF = terrainHeight(st.x + fx, st.z + fz), hB = terrainHeight(st.x - fx, st.z - fz), hM = terrainHeight(st.x, st.z)
-    g.position.set(st.x, Math.max(hM, (hF + hB) / 2), st.z)
-    const pitch = Math.max(-0.45, Math.min(0.45, Math.atan2(hB - hF, hl * 2)))
+    // (Eased, so a bumpy bank can't make the body shake)
+    const gyWant = Math.max(hM, (hF + hB) / 2)
+    const pitchWant = Math.max(-0.45, Math.min(0.45, Math.atan2(hB - hF, hl * 2)))
+    const ease = 1 - Math.exp(-12 * dt)
+    if (Number.isNaN(st.gy)) { st.gy = gyWant; st.gp = pitchWant }
+    else { st.gy += (gyWant - st.gy) * ease; st.gp += (pitchWant - st.gp) * ease }
+    g.position.set(st.x, st.gy, st.z)
+    const pitch = st.gp
     animalBodies.set(w.id, { x: st.x, z: st.z, fx: Math.sin(st.yaw), fz: Math.cos(st.yaw), halfLen: rig.len * 0.42, halfW: Math.max(0.1, rig.len * 0.14) })
     // Measured speed and turning drive the legs
     const moved = Math.hypot(st.x - st.px, st.z - st.pz)

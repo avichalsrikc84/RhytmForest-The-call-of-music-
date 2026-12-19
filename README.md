@@ -6,7 +6,7 @@
 **A first-person forest you can live in, listen in, and try to survive in.**
 
 ### [⬇ Download for Windows](https://github.com/avichalsrikc84/RhytmForest-The-call-of-music-/releases/latest)
-Get `RhythmForest_0.1.0_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
+Get `RhythmForest_0.2.0_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
 If Windows shows "Windows protected your PC", click **More info**, then **Run anyway** (the app is not code-signed).
 
 
@@ -70,6 +70,10 @@ There's a diary on the floor, and the fire is cold. Something knocks here at nig
 - 🌱 **Grow a garden** beside the cabin.
 - 🪈 **Play Baba's flute**: eight notes, and the animals come to listen.
 - 🗺️ **Signposts** at every trail mark the way on your map.
+- 🔥 **Call the phoenix** with `B`: a golden ring opens in the sky, a great phoenix flies out and lands in front of you to hear your song, then flies back to the Mystic Tree.
+- 📸 **Photo mode** (`U`): hides the screen and saves a picture of the forest.
+- 🌠 **Shooting stars** cross the sky on clear nights.
+- 🦊 **Wildlife everywhere:** red squirrels, chipmunks, hares and robins by day; hedgehogs, badgers, raccoons, skunks and porcupines by night; frogs, toads, turtles, an otter and dragonflies at the pond; and rattlesnakes hiding beside the trails. Bats flit over the cabin after dark.
 
 ## 🎮 Controls
 
@@ -88,6 +92,7 @@ There's a diary on the floor, and the fire is cold. Something knocks here at nig
 | `K` | Craft (by a fire) |
 | `J` · `N` · `M` | Journal · minimap · shrink the music player |
 | `Tab` | Show or hide today's tasks |
+| `U` | Photo mode (`Enter` takes a picture) |
 | `O` · `F3` · `F11` | Settings · FPS counter · full screen |
 
 ## 🚀 Running it
@@ -144,6 +149,7 @@ The forest is built from the work of many generous artists:
 - **Animals:** bear, doe and elk by **WildMesh_3D** *(CC BY)*. Goose, wolf, boar, moose
   and pheasant by **WildMesh_3D**, and the Trumpeter and Black Swans by
   **NHM Wien** (Natural History Museum Vienna) *(CC BY-NC)*
+- **Small wildlife** (squirrels, chipmunks, hares, groundhog, hedgehog, badger, raccoon, skunk, opossum, porcupine, pine marten, robin, blue jay, cardinal, magpie, wild turkey, bullfrog, toad, salamander, painted turtle, river otter, rattlesnake, copperhead, dragonfly): free **CC0** models from [mint.gg](https://mint.gg/free-3d-models)
 - **Characters:** hands by **1Matzh** · "Country Road Creature Rig" by
   **NO DONT EAT ME CASEOH (Ferris wheel)**
 - **Furniture, rocks, ferns, bark, ground and cabin textures:** [Poly Haven](https://polyhaven.com) *(CC0)*

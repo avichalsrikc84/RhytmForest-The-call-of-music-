@@ -32,6 +32,8 @@ import Homestead from './three/Homestead'
 import Survival from './three/Survival'
 import Escape from './three/Escape'
 import Meteors from './three/Meteors'
+import Fauna from './three/Fauna'
+import Critters from './three/Critters'
 import PhotoShot from './three/PhotoShot'
 import Prewarm from './three/Prewarm'
 import { FrameLimiter, WarmUp } from './three/Performance'
@@ -108,6 +110,10 @@ export default function ForestScene() {
             <Escape />
             {/* A shooting star now and then on clear nights */}
             <Meteors />
+            {/* Bats at night */}
+            <Fauna />
+            {/* Squirrels, hares, birds, hedgehogs, badgers, frogs, turtles, dragonflies... */}
+            <Suspense fallback={null}><Critters /></Suspense>
             {/* Photo mode (U): saves a picture */}
             <PhotoShot />
           </ForestErrorBoundary>
