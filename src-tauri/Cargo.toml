@@ -1,6 +1,6 @@
 [package]
 name = "rhythmforest"
-version = "0.2.1"
+version = "0.3.0"
 description = "RhythmForest — Living Forest Music Experience"
 authors = ["RhythmForest"]
 edition = "2021"

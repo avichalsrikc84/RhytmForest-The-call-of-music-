@@ -1,10 +1,12 @@
-import React, { useRef, useMemo } from 'react'
+import React, { useRef, useMemo, useEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { useForestStore } from '../../store/useForestStore'
 import { seededRNG } from '../../utils/rng'
 import { barkTexture, leafTexture } from '../../utils/textures'
-import { barkMaterial, buildLeafCluster, leafMaterial, leafWind, remapBarkUV } from '../../world/realism'
+import { barkMaterial, leafMaterial, leafWind, remapBarkUV } from '../../world/realism'
+import { useGfx, PRESETS } from '../../world/quality'
+import { buildTreeGeos } from './treeGeo'
 
 // Scanned bark and leaf tints for the three tree variants
 export const REAL_PALETTE = [
@@ -166,42 +168,15 @@ export default function Tree({ position, scale, variant }: TreeProps) {
   const barkMat   = useMemo(() => barkMaterial(pal.bark), [pal])
   const leafMat   = useMemo(() => leafMaterial(pal.leaf), [pal])
 
-  const rng        = useMemo(() => seededRNG(variant * 100 + Math.floor(position[0]*10) + Math.floor(position[2]*10)), [variant, position])
-
-  const branchData = useMemo(() => [
-    { y: height * 0.45, rotY: rng() * Math.PI * 2, tipX: scale * 1.2, tipY: scale * 0.3 },
-    { y: height * 0.60, rotY: rng() * Math.PI * 2, tipX: scale * 0.95, tipY: scale * 0.3 },
-    { y: height * 0.75, rotY: rng() * Math.PI * 2, tipX: scale * 1.2, tipY: scale * 0.3 },
-  ], [height, scale, rng])
-
-  // Trunk and its three branches as ONE geometry (it was four draw calls per tree, and four more for the shadows)
-  const barkGeo = useMemo(() => {
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0)
-    const parts: THREE.BufferGeometry[] = [buildTrunkGeo(seededRNG(variant * 7 + 3), height, baseR)]
-    branchData.forEach((b, i) => {
-      const g = i % 2 === 0 ? buildBranchGeo(scale * 1.4, baseR * 0.4) : buildBranchGeo(scale * 1.1, baseR * 0.3)
-      m.compose(new THREE.Vector3(0, b.y, 0), q.setFromAxisAngle(up, b.rotY), new THREE.Vector3(1, 1, 1))
-      parts.push(g.applyMatrix4(m))
-    })
-    return mergeGeos(parts)
-  }, [variant, height, baseR, scale, branchData])
-
-  // The whole leafy crown (branch tips + top + middle) as one geometry: 1 draw call
-  const crownGeo = useMemo(() => {
-    const r = seededRNG(variant * 13 + Math.floor(scale * 10) + Math.floor(position[0] * 7))
-    const m = new THREE.Matrix4()
-    const q = new THREE.Quaternion()
-    const up = new THREE.Vector3(0, 1, 0)
-    const parts = branchData.map((b) => {
-      const g = buildLeafCluster(new THREE.Vector3(b.tipX, b.tipY, 0), scale * 0.68, r)
-      m.compose(new THREE.Vector3(0, b.y, 0), q.setFromAxisAngle(up, b.rotY), new THREE.Vector3(1, 1, 1))
-      return g.applyMatrix4(m)
-    })
-    parts.push(buildLeafCluster(new THREE.Vector3(0, height * 0.88, 0), scale * 1.4, r))
-    parts.push(buildLeafCluster(new THREE.Vector3(scale * 0.3, height * 0.65, 0), scale * 1.0, r))
-    return mergeGeos(parts)
-  }, [variant, scale, height, branchData, position])
-
+  const level = useGfx((s) => s.level)
+  const q = PRESETS[level]
+  const seed = useMemo(() => variant * 100 + Math.floor(position[0] * 10) + Math.floor(position[2] * 10), [variant, position])
+  // Trunk, branches and twigs as ONE geometry, and the whole leafy crown as another: 2 draw calls per tree
+  const geos = useMemo(() => buildTreeGeos(variant, scale, q, seed, false), [variant, scale, q, seed])
+  useEffect(() => () => { geos.bark.dispose(); geos.crown.dispose() }, [geos])
+  const barkGeo = geos.bark, crownGeo = geos.crown
+  // Each tree stands a little off true (more on better settings)
+  const lean = useMemo(() => { const r = seededRNG(seed + 5); return { z: (r() - 0.5) * 2 * q.lean, x: (r() - 0.5) * 2 * q.lean * 0.6 } }, [seed, q])
   useFrame((state) => {
     const energy = useForestStore.getState().energy
     if (!groupRef.current) return
@@ -211,8 +186,8 @@ export default function Tree({ position, scale, variant }: TreeProps) {
       leafWind.last = t
     }
     const s = 0.012 + energy * 0.025
-    groupRef.current.rotation.z = Math.sin(t * 0.55 + swayOffset) * s
-    groupRef.current.rotation.x = Math.sin(t * 0.35 + swayOffset * 1.3) * s * 0.4
+    groupRef.current.rotation.z = lean.z + Math.sin(t * 0.55 + swayOffset) * s
+    groupRef.current.rotation.x = lean.x + Math.sin(t * 0.35 + swayOffset * 1.3) * s * 0.4
   })
 
   return (

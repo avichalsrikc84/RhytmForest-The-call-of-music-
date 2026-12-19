@@ -11,6 +11,11 @@ import { playerPos } from '../../world/shared'
 import { useSettings } from '../../world/settings'
 import { distanceCull } from './Performance'
 import { sceneIsReady } from '../../world/preload'
+import { useGfx, PRESETS } from '../../world/quality'
+import { leafLight } from '../../world/realism'
+
+/** Sun-shadow sharpness for the graphics level (changed live in Settings: see the effect below) */
+const SHADOW0 = PRESETS[useGfx.getState().level].shadow
 
 // ── Keyframes ────────────────────────────────────────────────────────────────
 const COLOR_KEYS = ['top', 'horizon', 'ground', 'sunColor', 'bg', 'fog', 'amb', 'hemiSky', 'hemiGround', 'main', 'rim'] as const
@@ -344,6 +349,14 @@ export default function DayCycle({ bloom }: { bloom: React.RefObject<BloomEffect
   const moon     = useRef<THREE.Mesh>(null)
   const halo     = useRef<THREE.Mesh>(null)
   const moonMats = useMoonMats()
+  // Sharper or softer sun shadows when the graphics level changes
+  const level = useGfx((s) => s.level)
+  useEffect(() => {
+    const l = main.current
+    if (!l) return
+    const n = PRESETS[level].shadow
+    if (l.shadow.mapSize.x !== n) { l.shadow.mapSize.set(n, n); l.shadow.map?.dispose(); l.shadow.map = null }
+  }, [level])
 
   // Let the stars fade out by day (drei's star shader has no opacity control).
   useEffect(() => {
@@ -452,6 +465,9 @@ export default function DayCycle({ bloom }: { bloom: React.RefObject<BloomEffect
       if (moved || shadowTick.current % 2 === 0) gl.shadowMap.needsUpdate = true
       main.current.color.copy(s.main)
       main.current.intensity = s.mainI
+      // Leaves glow when you look toward the light (sun by day, moon at night)
+      leafLight.dir.value.copy(main.current.position).sub(main.current.target.position).normalize()
+      leafLight.k.value = Math.min(1, s.mainI) * (0.4 + 0.6 * s.sunWeight) * (1 - red * 0.8)
     }
     if (amb.current)  { amb.current.color.copy(s.amb); amb.current.intensity = s.ambI }
     if (rim.current)  { rim.current.color.copy(s.rim); rim.current.intensity = s.rimI }
@@ -531,7 +547,7 @@ export default function DayCycle({ bloom }: { bloom: React.RefObject<BloomEffect
         intensity={0.5}
         color="#c8dff0"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[SHADOW0, SHADOW0]}
         shadow-camera-near={0.5}
         shadow-camera-far={80}
         shadow-camera-left={-30}

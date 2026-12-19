@@ -37,10 +37,13 @@ import Critters from './three/Critters'
 import PhotoShot from './three/PhotoShot'
 import Prewarm from './three/Prewarm'
 import { FrameLimiter, WarmUp } from './three/Performance'
+import { useGfx, PRESETS } from '../world/quality'
 import styles from './ForestScene.module.css'
 
 export default function ForestScene() {
   const bloomRef = useRef<BloomEffect>(null)
+  const level = useGfx((s) => s.level)
+  const q = PRESETS[level]
   return (
     <div className={styles.sceneWrapper}>
       <Canvas
@@ -53,7 +56,7 @@ export default function ForestScene() {
           powerPreference: 'high-performance',
           stencil: false,
         }}
-        dpr={[1, 1.5]}                               // (lowered automatically if a frame runs late: see FrameLimiter)
+        dpr={[1, q.dprMax]}                               // (lowered automatically if a frame runs late: see FrameLimiter)
         frameloop="never"                            // FrameLimiter drives it at a steady 30 fps
         // Checking every shader for errors made the GPU finish compiling right away (a stall); only while developing
         onCreated={({ gl }) => { gl.debug.checkShaderErrors = import.meta.env.DEV }}
@@ -121,14 +124,14 @@ export default function ForestScene() {
           {/* DepthOfField removed — costs 40% GPU, visually imperceptible at this FOV.
               Everything else kept at full quality. */}
           {/* 4× edge smoothing: looks the same as 8× here, at much less cost */}
-          <EffectComposer multisampling={4}>
+          <EffectComposer key={level} multisampling={q.msaa}>
             <Bloom
               ref={bloomRef}
               intensity={1.6}
               luminanceThreshold={0.18}
               luminanceSmoothing={0.9}
               mipmapBlur
-              resolutionScale={0.5}
+              resolutionScale={q.bloomScale}
             />
             <Vignette eskil={false} offset={0.15} darkness={0.75} />
           </EffectComposer>

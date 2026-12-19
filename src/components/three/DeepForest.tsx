@@ -1,8 +1,9 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { buildUnitTree } from './OuterForest'
 import { REAL_PALETTE } from './Tree'
+import { useGfx, PRESETS } from '../../world/quality'
 import { barkMaterial, leafMaterial } from '../../world/realism'
 import { tileTrees, tileOf, RING } from '../../world/deepForest'
 
@@ -14,13 +15,15 @@ import { tileTrees, tileOf, RING } from '../../world/deepForest'
 const MAX_PER_VARIANT = 900
 
 function Variant({ variant, refs }: { variant: number; refs: { bark: (THREE.InstancedMesh | null)[]; crown: (THREE.InstancedMesh | null)[] } }) {
-  const geo = useMemo(() => buildUnitTree(variant), [variant])
+  const level = useGfx((s) => s.level)
+  const geo = useMemo(() => buildUnitTree(variant, PRESETS[level]), [variant, level])
+  useEffect(() => () => { geo.bark.dispose(); geo.crown.dispose() }, [geo])
   const pal = REAL_PALETTE[variant]
   const mats = useMemo(() => ({ bark: barkMaterial(pal.bark), crown: leafMaterial(pal.leaf) }), [pal])
   return (
     <>
-      <instancedMesh ref={(m) => { refs.bark[variant] = m }} args={[geo.bark, mats.bark, MAX_PER_VARIANT]} frustumCulled={false} receiveShadow />
-      <instancedMesh ref={(m) => { refs.crown[variant] = m }} args={[geo.canopy, mats.crown, MAX_PER_VARIANT]} frustumCulled={false} />
+      <instancedMesh key={level + 'b'} ref={(m) => { refs.bark[variant] = m }} args={[geo.bark, mats.bark, MAX_PER_VARIANT]} frustumCulled={false} receiveShadow />
+      <instancedMesh key={level + 'c'} ref={(m) => { refs.crown[variant] = m }} args={[geo.crown, mats.crown, MAX_PER_VARIANT]} frustumCulled={false} />
     </>
   )
 }
@@ -29,6 +32,9 @@ export default function DeepForest() {
   const camera = useThree((s) => s.camera)
   const refs = useRef({ bark: [] as (THREE.InstancedMesh | null)[], crown: [] as (THREE.InstancedMesh | null)[] }).current
   const at = useRef({ tx: NaN, tz: NaN })
+  const level = useGfx((s) => s.level)
+  // New tree shapes: fill the pool again
+  useEffect(() => { at.current = { tx: NaN, tz: NaN } }, [level])
   const o = useMemo(() => new THREE.Object3D(), [])
 
   useFrame(() => {

@@ -17,6 +17,18 @@ const LEAF_ALPHA = '/models/shrub_03/textures/shrub_03_alpha_1k.jpg'
 export const FERN_URL = '/models/fern_02/fern_02.gltf'
 const FERN_ALPHA = '/models/fern_02/textures/fern_02_alpha_1k.jpg'
 
+// ── Shader extras, by graphics level ─────────────────────────────────────────
+/** 0 none · 1 leaf shading · 2 moss, ground shade and sunlight through the leaves (set from the graphics level) */
+export const treeShade = { value: 2 }
+/** Where the light comes from (sun by day, moon at night) and how strong it is: leaves glow when you look toward it */
+export const leafLight = { dir: { value: new THREE.Vector3(0.3, 0.8, 0.5) }, k: { value: 0 } }
+const NOISE_GLSL = `
+float rfHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float rfNoise(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(rfHash(i), rfHash(i + vec3(1,0,0)), f.x), mix(rfHash(i + vec3(0,1,0)), rfHash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(rfHash(i + vec3(0,0,1)), rfHash(i + vec3(1,0,1)), f.x), mix(rfHash(i + vec3(0,1,1)), rfHash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}`
 // ── Bark ─────────────────────────────────────────────────────────────────────
 let _bark: { map: THREE.Texture; normalMap: THREE.Texture; roughnessMap: THREE.Texture } | null = null
 function barkMaps() {
@@ -41,6 +53,42 @@ export function barkMaterial(tint = '#948576') {
       normalScale: new THREE.Vector2(1.3, 1.3),
     })
     m.userData.rfNoLift = true                 // real-world colour already
+    // Moss on the shady side and the low trunk, darker where the trunk meets the ground
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uShade = treeShade
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vRfWorld;\nvarying vec3 vRfN;')
+        .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+          vec3 rfnn = objectNormal;
+          #ifdef USE_INSTANCING
+            rfnn = mat3(instanceMatrix) * rfnn;
+          #endif
+          vRfN = normalize(mat3(modelMatrix) * rfnn);`)
+        .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+          vec4 rfW4 = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            rfW4 = instanceMatrix * rfW4;
+          #endif
+          vRfWorld = (modelMatrix * rfW4).xyz;`)
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>\nuniform float uShade;\nvarying vec3 vRfWorld;\nvarying vec3 vRfN;\n${NOISE_GLSL}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          if (uShade > 0.5) {
+            float rfY = vRfWorld.y;
+            diffuseColor.rgb *= mix(0.5, 1.0, smoothstep(0.0, 0.55, rfY));
+            if (uShade > 1.5) {
+              float n1 = rfNoise(vec3(vRfWorld.x * 1.7, vRfWorld.y * 0.9, vRfWorld.z * 1.7));
+              float n2 = rfNoise(vRfWorld * 5.0);
+              float side = dot(normalize(vRfN.xz + vec2(1e-4)), vec2(-0.6, -0.8)) * 0.5 + 0.5;
+              float low = 1.0 - smoothstep(0.1, 2.2, rfY);
+              float top = clamp(vRfN.y, 0.0, 1.0);
+              float moss = clamp(side * 0.55 + low * 0.55 + top * 0.5 + (n1 - 0.5) * 0.9 + (n2 - 0.5) * 0.35 - 0.62, 0.0, 1.0);
+              moss = smoothstep(0.0, 0.45, moss);
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.27, 0.07) * mix(0.8, 1.3, n2), moss * 0.85);
+            }
+          }`)
+    }
+    m.customProgramCacheKey = () => 'rf-bark-moss'
     _barkMats.set(tint, m)
   }
   return m
@@ -174,6 +222,9 @@ export function leafMaterial(tint = '#ffffff') {
   m.userData.rfNoLift = true
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uWind = leafWind
+    sh.uniforms.uShade = treeShade
+    sh.uniforms.uSunDir = leafLight.dir
+    sh.uniforms.uSunK = leafLight.k
     sh.uniforms.uSeasonLeaf = seasonLook.leaf
     sh.uniforms.uSnow = seasonLook.snow
     sh.uniforms.uBlossom = seasonLook.blossom
@@ -193,7 +244,7 @@ export function leafMaterial(tint = '#ffffff') {
     // Canopy normals point away from the crown on both sides of a card,
     // so the crown shades like a soft volume instead of flickering cards.
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uSeasonLeaf;\nuniform float uSnow;\nuniform float uBlossom;\nvarying vec3 vRfWorld;')
+      .replace('#include <common>', '#include <common>\nuniform float uShade;\nuniform vec3 uSunDir;\nuniform float uSunK;\nuniform vec3 uSeasonLeaf;\nuniform float uSnow;\nuniform float uBlossom;\nvarying vec3 vRfWorld;')
       .replace('#include <normal_fragment_begin>',
         THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''))
       // Seasons: autumn reds and golds (varying leaf to leaf), pale spring
@@ -207,8 +258,23 @@ export function leafMaterial(tint = '#ffffff') {
           float rfTop = smoothstep(-0.1, 0.6, normalize(vNormal).y);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.95, 1.0), uSnow * rfTop * 0.65);
         }`)
+      // Shading and light through the leaves (after the lighting normal is known)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (uShade > 0.5) {
+          vec3 rfWN = inverseTransformDirection(normal, viewMatrix);
+          // Leaves facing the sky are brighter, those facing the ground are in shade
+          diffuseColor.rgb *= mix(0.76, 1.14, rfWN.y * 0.5 + 0.5);
+        }
+        if (uShade > 1.5) {
+          vec3 rfV = normalize(vRfWorld - cameraPosition);
+          float rfBack = pow(clamp(dot(rfV, uSunDir), 0.0, 1.0), 3.0);
+          // Looking toward the sun: it glows green-gold through the leaves
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.9, 1.0, 0.45) * rfBack * uSunK * 1.4;
+          float rfRim = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.0);
+          totalEmissiveRadiance += diffuseColor.rgb * rfRim * 0.06 * uSunK;
+        }`)
   }
-  m.customProgramCacheKey = () => 'rf-leafcards-season'
+  m.customProgramCacheKey = () => 'rf-leafcards-season2'
   _leafMats.set(tint, m)
   return m
 }
@@ -219,7 +285,7 @@ export function leafMaterial(tint = '#ffffff') {
  */
 export function buildLeafCluster(center: THREE.Vector3, radius: number, rng: () => number, density = 1) {
   const size = THREE.MathUtils.clamp(radius * 0.8, 0.55, 1.5) * (density < 1 ? 1.25 : 1)
-  const count = Math.min(240, Math.max(10, Math.round(26 * (radius / size) ** 2 * density + 6)))
+  const count = Math.min(360, Math.max(10, Math.round(26 * (radius / size) ** 2 * density + 6)))
   const pos = new Float32Array(count * 12)
   const nor = new Float32Array(count * 12)
   const uv = new Float32Array(count * 8)

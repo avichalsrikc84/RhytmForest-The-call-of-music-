@@ -21,11 +21,14 @@ export interface Settings {
   weather: WeatherMode
   /** How thick the fog and mist are: 0 = none, 1 = normal, 2 = very thick. */
   fog: number
+  /** Graphics quality: 'auto' picks Low, Medium or High for this PC; or choose one. */
+  graphics: GraphicsChoice
 }
 export type WeatherMode = 'auto' | 'sunny' | 'rain' | 'storm' | 'snow'
+export type GraphicsChoice = 'auto' | 'low' | 'medium' | 'high'
 
 const KEY = 'rf.settings.v1'
-const DEFAULTS: Settings = { forestVolume: 1, nightVolume: 1, mouseSens: 1, challava: true, footsteps: true, nightMode: false, weather: 'auto', fog: 1 }
+const DEFAULTS: Settings = { forestVolume: 1, nightVolume: 1, mouseSens: 1, challava: true, footsteps: true, nightMode: false, weather: 'auto', fog: 1, graphics: 'auto' }
 
 function load(): Settings {
   try { return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(KEY) || '{}') as Partial<Settings>) } }
@@ -45,9 +48,9 @@ export const useSettings = create<SettingsStore>((set, get) => ({
   setOpen: (open) => set({ open }),
   update: (p) => {
     set(p)
-    const { forestVolume, nightVolume, mouseSens, challava, footsteps, nightMode, weather, fog } = get()
+    const { forestVolume, nightVolume, mouseSens, challava, footsteps, nightMode, weather, fog, graphics } = get()
     clockRules.alwaysNight = nightMode
-    try { localStorage.setItem(KEY, JSON.stringify({ forestVolume, nightVolume, mouseSens, challava, footsteps, nightMode, weather, fog })) } catch { /* full */ }
+    try { localStorage.setItem(KEY, JSON.stringify({ forestVolume, nightVolume, mouseSens, challava, footsteps, nightMode, weather, fog, graphics })) } catch { /* full */ }
   },
   reset: () => get().update({ ...DEFAULTS }),
 }))

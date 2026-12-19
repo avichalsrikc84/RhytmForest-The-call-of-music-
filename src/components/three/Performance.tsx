@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { markSceneReady, onSceneReady, preloadDone, warmGate } from '../../world/preload'
+import { useGfx, PRESETS } from '../../world/quality'
 
 /**
  * Draw distance. The fog hides everything beyond its far distance, but every
@@ -94,6 +95,12 @@ export function FrameLimiter({ fps = TARGET_FPS }: { fps?: number }) {
   // Resolution follows what the graphics card can keep up with
   const setDpr = useThree((s) => s.setDpr)
   useEffect(() => { scaler.apply = (scale) => setDpr(scaler.base * scale) }, [setDpr])
+  // A new graphics level: a new resolution ceiling
+  const level = useGfx((s) => s.level)
+  useEffect(() => {
+    scaler.base = Math.min(PRESETS[level].dprMax, Math.max(1, window.devicePixelRatio || 1))
+    scaler.apply(scaler.scale)
+  }, [level])
   return null
 }
 const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1] }
@@ -106,7 +113,7 @@ const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return
  */
 export const scaler = {
   /** Screen pixels per CSS pixel at full quality. */
-  base: Math.min(1.5, Math.max(1, window.devicePixelRatio || 1)),
+  base: Math.min(PRESETS[useGfx.getState().level].dprMax, Math.max(1, window.devicePixelRatio || 1)),
   /** Current fraction of full resolution. */
   scale: 1,
   // (Never below 82%: lower than that the forest looks soft and blurry)

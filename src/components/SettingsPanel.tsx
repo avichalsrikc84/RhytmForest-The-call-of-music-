@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { useSettings, type WeatherMode } from '../world/settings'
+import { useSettings, type WeatherMode, type GraphicsChoice } from '../world/settings'
+import { useGfx, PRESETS, detected, gpu } from '../world/quality'
 import { useForestStore } from '../store/useForestStore'
 import { useNight } from '../world/night'
 import styles from './SettingsPanel.module.css'
@@ -8,6 +9,9 @@ import { weather } from '../world/rhythm'
 import { thunderClap } from './three/Ambience'
 import { useSongTrees } from '../world/songTrees'
 
+const GRAPHICS: [GraphicsChoice, string][] = [['auto', 'Auto'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']]
+/** The graphics card's name, tidied for showing */
+const gpuName = () => (gpu.renderer.match(/(NVIDIA GeForce|GeForce|AMD Radeon|Radeon|Intel\(R\)|Intel|Apple M\d|Quadro|Mali|Adreno)[^,(]*/i)?.[0] ?? 'this PC').replace(/\(R\)|\(TM\)/g, '').replace(/\s+/g, ' ').trim()
 const WEATHERS: [WeatherMode, string][] = [['auto', 'Auto'], ['sunny', 'Sunny'], ['rain', 'Rain'], ['storm', 'Storm'], ['snow', 'Snow']]
 const WEATHER_HINT: Record<WeatherMode, string> = {
   auto: 'Follows your music: rain for sad songs, storms for loud ones.',
@@ -33,6 +37,7 @@ export default function SettingsPanel() {
   const setVolume = useForestStore((st) => st.setVolume)
   const seated = useForestStore((st) => st.seated)
   const awake = useNight((st) => st.awake)
+  const level = useGfx((st) => st.level)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -90,6 +95,15 @@ export default function SettingsPanel() {
               onChange={(v) => { s.update({ nightMode: v }); if (v) nightfall() }} />
             <Slider label="Fog" hint="How thick the mist is between the trees. Left: clear air. Right: thick fog." value={s.fog} min={0} max={2} step={0.05}
               show={(v) => (v < 0.03 ? 'None' : `${Math.round(v * 100)}%`)} onChange={(v) => s.update({ fog: v })} />
+            <div className={styles.row}>
+              <span className={styles.label}>Graphics<small>{s.graphics === 'auto' ? `Auto chose ${PRESETS[detected].label} for ${gpuName()}. ${PRESETS[detected].hint}` : PRESETS[level].hint}</small></span>
+              <div className={styles.chips} role="radiogroup" aria-label="Graphics quality">
+                {GRAPHICS.map(([id, name]) => (
+                  <button key={id} type="button" role="radio" aria-checked={s.graphics === id}
+                    className={s.graphics === id ? styles.chipOn : ''} onClick={() => s.update({ graphics: id })}>{name}</button>
+                ))}
+              </div>
+            </div>
             <div className={styles.row}>
               <span className={styles.label}>Weather<small>{WEATHER_HINT[s.weather]}</small></span>
               <div className={styles.chips} role="radiogroup" aria-label="Weather">

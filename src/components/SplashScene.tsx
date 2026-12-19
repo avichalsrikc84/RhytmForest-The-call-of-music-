@@ -9,6 +9,7 @@ import {
 import '../world/heightFog'
 import { seededRNG } from '../utils/rng'
 import { buildUnitTree } from './three/OuterForest'
+import { useGfx, PRESETS } from '../world/quality'
 import { REAL_PALETTE } from './three/Tree'
 import { barkMaterial, leafMaterial, leafWind, fernScan, FERN_URL } from '../world/realism'
 import styles from './SplashScreen.module.css'
@@ -275,10 +276,10 @@ function build(canvas: HTMLCanvasElement, S: { leaving: boolean }) {
   for (let v = 0; v < 3; v++) {
     const mine = spots.filter((p) => p.v === v)
     if (!mine.length) continue
-    const geo = buildUnitTree(v); own.push(geo.bark, geo.canopy)
+    const lv = useGfx.getState().level, geo = buildUnitTree(v, PRESETS[lv === 'high' ? 'medium' : lv]); own.push(geo.bark, geo.crown)
     const pal = REAL_PALETTE[v], bark = barkMaterial(pal.bark), leaf = leafMaterial(pal.leaf)
     treeMats.push(bark, leaf)                 // (shared with the game: not disposed here)
-    const ib = new THREE.InstancedMesh(geo.bark, bark, mine.length), ic = new THREE.InstancedMesh(geo.canopy, leaf, mine.length)
+    const ib = new THREE.InstancedMesh(geo.bark, bark, mine.length), ic = new THREE.InstancedMesh(geo.crown, leaf, mine.length)
     mine.forEach((p, i) => {
       m4.compose(new THREE.Vector3(p.x, hAt(p.x, p.z) - 0.1, p.z), q.setFromAxisAngle(up, p.r), new THREE.Vector3(p.s, p.s * (0.95 + 0.2 * Math.sin(p.r)), p.s))
       ib.setMatrixAt(i, m4); ic.setMatrixAt(i, m4)
