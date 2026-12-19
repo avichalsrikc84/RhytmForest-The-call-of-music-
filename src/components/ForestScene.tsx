@@ -34,6 +34,7 @@ import Escape from './three/Escape'
 import Meteors from './three/Meteors'
 import Fauna from './three/Fauna'
 import Critters from './three/Critters'
+import NestBirds from './three/NestBirds'
 import PhotoShot from './three/PhotoShot'
 import Prewarm from './three/Prewarm'
 import { FrameLimiter, WarmUp } from './three/Performance'
@@ -115,8 +116,10 @@ export default function ForestScene() {
             <Meteors />
             {/* Bats at night */}
             <Fauna />
-            {/* Squirrels, hares, birds, hedgehogs, badgers, frogs, turtles, dragonflies... */}
+            {/* Squirrels and chipmunks on the trunks, turkeys, hedgehogs, badgers, frogs, turtles, dragonflies... */}
             <Suspense fallback={null}><Critters /></Suspense>
+            {/* Songbirds sitting in their nests in the trees */}
+            <Suspense fallback={null}><NestBirds /></Suspense>
             {/* Photo mode (U): saves a picture */}
             <PhotoShot />
           </ForestErrorBoundary>

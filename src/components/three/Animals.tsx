@@ -64,8 +64,6 @@ export interface SpeciesCfg {
 }
 
 export const SPECIES: SpeciesCfg[] = [
-  { file: 'deer',     label: 'deer',     count: 3, height: 1.75, size: 1.85, sizeBy: 'height', walk: 1.5, run: 6.0, behaviour: 'grazer', food: 'apple',  shyness: 4.5 },
-  { file: 'elk',      label: 'elk',      count: 2, height: 2.3,  size: 2.35, sizeBy: 'height', walk: 1.2, run: 6.5, behaviour: 'grazer', food: 'apple',  shyness: 5.0 },
   { file: 'rabbit',   label: 'rabbit',   count: 5, height: 0.38, size: 0.42, sizeBy: 'height', walk: 0.9, run: 5.0, behaviour: 'hopper', food: 'carrot', shyness: 2.4 },
   { file: 'hare',     label: 'hare',     count: 3, height: 0.45, size: 0.5,  sizeBy: 'height', walk: 1.0, run: 5.5, behaviour: 'hopper', food: 'carrot', shyness: 2.6 },
   { file: 'fox',      label: 'fox',      count: 2, height: 0.6,  size: 1.05, sizeBy: 'length', walk: 1.3, run: 5.0, behaviour: 'rester', food: 'apple',  shyness: 3.0, restsWithoutWalk: true },
@@ -74,7 +72,6 @@ export const SPECIES: SpeciesCfg[] = [
   { file: 'doe',      label: 'doe',      count: 4, height: 1.45, size: 1.45, sizeBy: 'height', walk: 1.4, run: 6.0, behaviour: 'grazer', food: 'apple',  shyness: 4.5 },
   { file: 'boar',     label: 'wild boar', count: 3, height: 0.95, size: 1.55, sizeBy: 'length', walk: 1.1, run: 5.5, behaviour: 'grazer', food: 'acorn',  shyness: 4.0 },
   { file: 'pheasant', label: 'pheasant', count: 3, height: 0.62, size: 0.85, sizeBy: 'length', walk: 0.7, run: 3.8, behaviour: 'grazer', food: 'acorn',  shyness: 2.6, day: true },
-  { file: 'moose',    label: 'moose',    count: 1, height: 2.45, size: 2.55, sizeBy: 'height', walk: 1.1, run: 6.0, behaviour: 'grazer', food: 'apple',  shyness: 6.0 },
   { file: 'bear',     label: 'bear',     count: 1, height: 1.25, size: 2.05, sizeBy: 'length', walk: 1.1, run: 6.0, behaviour: 'grazer', food: 'apple',  shyness: 6.5 },
   { file: 'wolf',     label: 'wolf',     count: 2, height: 0.85, size: 1.55, sizeBy: 'length', walk: 1.4, run: 6.5, behaviour: 'grazer', food: 'apple',  shyness: 5.5, night: true },
 ]

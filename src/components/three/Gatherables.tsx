@@ -17,10 +17,10 @@ import { playPickup } from './footsteps'
 import { gameClock } from '../../world/timeOfDay'
 
 /**
- * Things to gather in the forest: firewood, river stones, mushrooms, berries,
+ * Things to gather in the forest: river stones, mushrooms, berries,
  * herbs, pinecones, and (rarely, by the Mystic Tree) a glowing mushroom.
  * Walk over one to pick it up. What grows depends on the season, and new
- * ones appear over time. A faint sparkle shows where they are.
+ * ones appear over time. (Firewood comes from the woodpiles.)
  */
 
 type Kind = Exclude<Material, 'feather' | 'acorn' | 'antler'>
@@ -34,7 +34,7 @@ const REACH = 0.95
 function weights(): [Kind, number][] {
   const s = seasonNow.season
   return [
-    ['wood', 3], ['stone', 2],
+    ['stone', 2],
     ['mushroom', s === 'autumn' ? 3 : s === 'winter' ? 0 : 1.2],
     ['berries', s === 'summer' ? 2.5 : s === 'autumn' ? 2 : 0],
     ['herbs', s === 'spring' ? 3 : s === 'summer' ? 2 : s === 'autumn' ? 0.8 : 0],
@@ -46,7 +46,7 @@ function pickKind(): Kind {
   const w = weights().filter(([, n]) => n > 0)
   let r = Math.random() * w.reduce((s, [, n]) => s + n, 0)
   for (const [k, n] of w) { r -= n; if (r <= 0) return k }
-  return 'wood'
+  return 'stone'
 }
 
 function freeSpot(): { x: number; z: number } | null {
@@ -90,7 +90,8 @@ function make(kind: Kind): Pickup | null {
 function load(): Pickup[] {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null') as { day: string; list: Pickup[] } | null
-    if (s && Array.isArray(s.list)) return s.list
+    // (Loose firewood isn't picked up any more: take it from the woodpiles)
+    if (s && Array.isArray(s.list)) return s.list.filter((p) => (p.kind as string) !== 'wood')
   } catch { /* fresh */ }
   return []
 }
@@ -101,20 +102,6 @@ function save(list: Pickup[]) {
 }
 
 // ── Looks ────────────────────────────────────────────────────────────────────
-function Firewood({ seed }: { seed: number }) {
-  const parts = useMemo(() => {
-    const a = buildFallenLogGeo(0.62, 0.035, seed).geo
-    const b = buildFallenLogGeo(0.5, 0.03, seed + 1).geo
-    return { a, b, mat: barkMaterial(LOG_BARK) }
-  }, [seed])
-  return (
-    <group rotation={[0, (seed % 628) / 100, 0]}>
-      <mesh geometry={parts.a} material={parts.mat} position={[-0.31, 0, 0]} castShadow />
-      <mesh geometry={parts.b} material={parts.mat} position={[-0.2, 0.05, 0.03]} rotation={[0, 0.5, 0]} castShadow />
-    </group>
-  )
-}
-
 const _berryMat = new THREE.MeshStandardMaterial({ color: '#7d0f24', roughness: 0.35, metalness: 0 })
 _berryMat.userData.rfNoLift = true
 const _berryGeo = new THREE.SphereGeometry(0.016, 10, 8)
@@ -151,7 +138,6 @@ _glowMat.userData.rfNoLift = true
 
 function Look({ p }: { p: Pickup }) {
   switch (p.kind) {
-    case 'wood': return <Firewood seed={p.seed} />
     case 'stone': return <Rock position={[0, 0, 0]} scale={0.18} seed={p.seed % 50} />
     case 'mushroom': return <Mushroom position={[0, 0, 0]} scale={0.55} seed={p.seed % 50} />
     case 'berries': return <Berries seed={p.seed} />
@@ -167,43 +153,13 @@ function Look({ p }: { p: Pickup }) {
   }
 }
 
-// One shared sparkle texture
-const _spark = (() => {
-  const c = document.createElement('canvas')
-  c.width = c.height = 64
-  const x = c.getContext('2d')!
-  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32)
-  g.addColorStop(0, 'rgba(255,250,220,1)'); g.addColorStop(0.25, 'rgba(255,230,150,0.55)'); g.addColorStop(1, 'rgba(255,220,120,0)')
-  x.fillStyle = g; x.fillRect(0, 0, 64, 64)
-  return new THREE.CanvasTexture(c)
-})()
-
 function Item({ p }: { p: Pickup }) {
-  const spark = useRef<THREE.Sprite>(null)
-  const mat = useMemo(() => {
-    const m = new THREE.SpriteMaterial({ map: _spark, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6 })
-    m.userData.rfNoLift = true
-    return m
-  }, [])
-  const phase = useMemo(() => (p.seed % 100) / 16, [p.seed])
-  useFrame((state) => {
-    const s = spark.current
-    if (!s) return
-    const t = state.clock.elapsedTime
-    const d = Math.hypot(p.x - playerPos.x, p.z - playerPos.z)
-    // A faint twinkle, a little brighter as you come close
-    mat.opacity = (0.25 + 0.25 * Math.max(0, Math.sin(t * 2.2 + phase))) * (d < 14 ? 1 : 0.5)
-    s.scale.setScalar(0.28 + 0.06 * Math.sin(t * 3 + phase))
-  })
   return (
     <group position={[p.x, 0, p.z]}>
       <Suspense fallback={null}><Look p={p} /></Suspense>
-      <sprite ref={spark} material={mat} position={[0, 0.35, 0]} />
     </group>
   )
-}
-
-export default function Gatherables() {
+}export default function Gatherables() {
   const [list, setList] = useState<Pickup[]>(() => {
     const l = load()
     return l.length ? l : []

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
-import { getThings, ready, markUsed, groundY, type Thing, type ThingType } from '../../world/forestThings'
+import { getThings, ready, markUsed, groundY, nestScale, type Thing, type ThingType } from '../../world/forestThings'
 import { addSpot } from '../../world/interact'
 import { useCraft, type Material } from '../../world/crafting'
 import { useSurvival } from '../../world/survival'
@@ -14,7 +14,7 @@ import { playerPos } from '../../world/shared'
 import { isFree } from '../../world/mode'
 import { spatialSound } from './beastAudio'
 import { playPickup } from './footsteps'
-import { thingMats, thingShapes, headGeometry, shrubMaterial, setSignNames, SIGN_ROWS, bushVariants, bushLeafMat } from './forestThingsLook'
+import { thingMats, thingShapes, headGeometry, shrubMaterial, setSignNames, SIGN_ROWS, bushVariants, bushLeafMat, NEST_OUT, NEST_UP } from './forestThingsLook'
 
 /**
  * The things scattered through the forest (see world/forestThings.ts), drawn
@@ -297,16 +297,18 @@ export default function ForestThings() {
     const hives = of('hive').map((t) => mtx(t.x, groundY(t) + t.h, t.z, t.rot, ready(t) ? 1 : 0.75))
     add('hive', S.hive, M.hive, hives, true)
     add('hiveHole', S.hole, M.hiveHole, hives)
-    const nests = of('nest').map((t) => mtx(t.x, groundY(t) + t.h, t.z, t.rot, 1))
+    const nests = of('nest').map((t) => mtx(t.x, groundY(t) + t.h, t.z, t.rot, nestScale(t)))
     add('nest', S.nest, M.twigs, nests, true)
     add('nestBase', S.nestBase, M.twigs, nests)
+    add('nestLining', S.nestLining, M.lining, nests)
     add('fork', S.fork, M.darkBark, nests)
     const eggs: THREE.Matrix4[] = []
     for (const t of of('nest')) {
       const y = groundY(t) + t.h
+      const ns = nestScale(t)
       for (let k = 0; k < 3; k++) {
-        const a = t.rot + k * 2.1, ox = Math.sin(t.rot) * 0.3 + Math.cos(a) * 0.08, oz = Math.cos(t.rot) * 0.3 + Math.sin(a) * 0.08
-        eggs.push(ready(t) ? mtx(t.x + ox, y + 0.06, t.z + oz, a, 1.25, 1.25, 1.25, 0.5) : HIDE)
+        const a = t.rot + k * 2.1, ox = Math.sin(t.rot) * NEST_OUT * ns + Math.cos(a) * 0.05 * ns, oz = Math.cos(t.rot) * NEST_OUT * ns + Math.sin(a) * 0.05 * ns
+        eggs.push(ready(t) ? mtx(t.x + ox, y + (NEST_UP + 0.075) * ns, t.z + oz, a, 1.05 * ns, 1.05 * ns, 1.05 * ns, 0.5) : HIDE)
       }
     }
     add('eggs', S.egg, M.speckled, eggs)

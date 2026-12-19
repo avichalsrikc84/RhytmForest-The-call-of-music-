@@ -6,7 +6,7 @@
 **A first-person forest you can live in, listen in, and try to survive in.**
 
 ### [⬇ Download for Windows](https://github.com/avichalsrikc84/RhytmForest-The-call-of-music-/releases/latest)
-Get `RhythmForest_0.3.0_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
+Get `RhythmForest_0.3.1_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
 If Windows shows "Windows protected your PC", click **More info**, then **Run anyway** (the app is not code-signed).
 
 
@@ -74,7 +74,8 @@ There's a diary on the floor, and the fire is cold. Something knocks here at nig
 - ⚙️ **Graphics quality** in Settings (`O`): **Auto** picks Low, Medium or High for your PC (from its graphics card, memory and processor), or choose one yourself. Higher levels give gnarled trunks with root flares, more branches and twigs, fuller leaves, moss on the bark, sunlight glowing through the leaves, sharper shadows and smoother edges. Lower levels keep older laptops smooth.
 - 📸 **Photo mode** (`U`): hides the screen and saves a picture of the forest.
 - 🌠 **Shooting stars** cross the sky on clear nights.
-- 🦊 **Wildlife everywhere:** red squirrels, chipmunks, hares and robins by day; hedgehogs, badgers, raccoons, skunks and porcupines by night; frogs, toads, turtles, an otter and dragonflies at the pond; and rattlesnakes hiding beside the trails. Bats flit over the cabin after dark. Their movement is built in code: each model gets a hidden skeleton, so legs swing in a real walking pattern, squirrels and frogs crouch and spring, birds bob their heads, and standing animals breathe, flick their tails and look around.
+- 🌫 **Fog only at night:** the days are clear, with a long view through the forest; mist rolls in as dusk falls.
+- 🦊 **Wildlife:** red squirrels and chipmunks live on the tree trunks and climb up and down them (and now and then hop down to the ground); songbirds (robins, blue jays, cardinals, magpies) sit in real woven nests on tree limbs; a small flock of wild turkeys wanders by; hares and a marten by day; hedgehogs, badgers, raccoons, skunks and porcupines by night; frogs, toads, turtles, an otter and dragonflies at the pond; and rattlesnakes hiding beside the trails. Bats flit over the cabin after dark. Only a few are about at a time, and each stays near its own patch. Their movement is built in code: each model gets a hidden skeleton, so legs swing in a real walking pattern, climbers wriggle up the bark, and standing animals breathe, flick their tails and look around.
 
 ## 🎮 Controls
 
@@ -147,7 +148,7 @@ The forest is built from the work of many generous artists:
 
 - **Amma's pond:** "La Mare aux Sangliers" by norgeotloic · "Koi Fish" by 7plus ·
   "Lake Lily Med" and "Pond Weed" by Valery.Li *(Sketchfab, CC BY)*
-- **Animals:** bear, doe and elk by **WildMesh_3D** *(CC BY)*. Goose, wolf, boar, moose
+- **Animals:** bear and doe by **WildMesh_3D** *(CC BY)*. Goose, wolf, boar
   and pheasant by **WildMesh_3D**, and the Trumpeter and Black Swans by
   **NHM Wien** (Natural History Museum Vienna) *(CC BY-NC)*
 - **Small wildlife** (squirrels, chipmunks, hares, groundhog, hedgehog, badger, raccoon, skunk, opossum, porcupine, pine marten, robin, blue jay, cardinal, magpie, wild turkey, bullfrog, toad, salamander, painted turtle, river otter, rattlesnake, copperhead, dragonfly): free **CC0** models from [mint.gg](https://mint.gg/free-3d-models)

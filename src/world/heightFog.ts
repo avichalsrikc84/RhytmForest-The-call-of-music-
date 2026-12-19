@@ -73,7 +73,7 @@ THREE.ShaderChunk.fog_fragment = /* glsl */ `
 		float rfLen = length( rfRay );
 		float rfR = length( vFogWorldPos.xz - vec2( ${f(WORLD_CENTER.x)}, ${f(WORLD_CENTER.z)} ) );
 		float rfPatch = 0.5 + rfFogNoise( vFogWorldPos.xz * 0.06 ) * ( 0.4 + 0.9 * rfFogNoise( vFogWorldPos.xz * 0.019 + 3.7 ) );
-		float rfA = ${f(DENSITY)} * ( 20.0 / max( fogNear, 2.5 ) )
+		float rfA = ${f(DENSITY)} * ( 20.0 / max( fogNear, 2.5 ) ) * ( 1.0 - smoothstep( 24.0, 40.0, fogNear ) )
 		          * mix( 0.28, 1.0, smoothstep( ${f(CLEAR_IN)}, ${f(FOREST)}, rfR ) ) * rfPatch;
 		// (Down in the sunken pond the mist is no thicker than on the forest floor:
 		//  heights below the floor count as the floor)

@@ -233,8 +233,10 @@ export interface Pose {
   alert: number
   /** 0..1: foraging, head down */
   forage: number
+  /** 0..1: climbing a tree trunk (upright animals: feet step up, the body wriggles and bounds) */
+  climb: number
 }
-export const newPose = (): Pose => ({ t: 0, seed: 0, phase: 0, move: 0, power: 0, hopK: -1, crouch: 0, headYaw: 0, headPitch: 0, alert: 0, forage: 0 })
+export const newPose = (): Pose => ({ t: 0, seed: 0, phase: 0, move: 0, power: 0, hopK: -1, crouch: 0, headYaw: 0, headPitch: 0, alert: 0, forage: 0, climb: 0 })
 
 /** Length of one full stride on the ground (metres), from the leg length and swing. */
 export function strideOf(def: RigDef) {
@@ -300,6 +302,15 @@ export function animate(r: RigInst, p: Pose) {
   b.hips.rotation.y -= sway + Math.sin(TAU * p.phase) * wave
   b.root.rotation.z = Math.sin(TAU * p.phase) * 0.025 * mv
   b.root.position.y += Math.cos(TAU * p.phase * 2) * H * 0.02 * mv
+  if (p.climb > 0.01) {
+    // Climbing: the body wriggles side to side and bounds, the feet step up the bark
+    const th = TAU * p.phase, k = p.climb
+    b.hips.rotation.z += Math.sin(th) * 0.16 * k
+    b.chest.rotation.z -= Math.sin(th) * 0.16 * k
+    b.hips.position.y += Math.sin(2 * th) * H * 0.012 * k
+    b.chest.rotation.x -= 0.1 * k
+    for (const [name, off] of legs) b[name].position.y += Math.max(0, Math.sin(TAU * (p.phase + off))) * H * 0.05 * k
+  }
   const bs = 0.012 + (1 - mv) * 0.012
   b.chest.scale.set(1 + bs * breath, 1 + bs * 1.6 * breath, 1 + bs * breath)
 
@@ -309,7 +320,7 @@ export function animate(r: RigInst, p: Pose) {
   if (p.forage > 0) {
     pitch += p.forage * (bird ? 0.95 * Math.pow(Math.max(0, Math.sin(t * 4.2)), 2) : 0.5 + 0.1 * Math.sin(t * 2.6) * Math.max(0, Math.sin(t * 0.5)))
   }
-  b.head.rotation.x = pitch
+  b.head.rotation.x = pitch + (p.climb > 0.01 ? Math.sin(2 * TAU * p.phase + 1) * 0.06 * p.climb : 0)
   b.head.rotation.y = clamp(p.headYaw, -0.95, 0.95) - sway * 0.6 - Math.sin(TAU * p.phase) * wave * 0.5
   if (bird && mv > 0.01) {
     // A walking bird's head slides forward and back

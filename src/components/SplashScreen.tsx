@@ -18,11 +18,11 @@ function Letters({ text, from }: { text: string; from: number }) {
 const CREDITS: [string, string[]][] = [
   ['Amma\'s pond, its animals and plants (Sketchfab, CC BY)', [
     '"La Mare aux Sangliers" by norgeotloic', '"Koi Fish" by 7plus', '"Lake Lily Med" and "Pond Weed" by Valery.Li',
-    'Bear, doe and elk by WildMesh_3D',
+    'Bear and doe by WildMesh_3D',
   ]],
   ['Swans, geese and the forest\'s wild animals (CC BY-NC, not for sale)', [
     'Trumpeter Swan and Black Swan by NHM Wien (Natural History Museum Vienna)',
-    'Goose, wolf, boar, moose and pheasant by WildMesh_3D',
+    'Goose, wolf, boar and pheasant by WildMesh_3D',
   ]],
   ['Characters', [
     'Hands by 1Matzh', '"Country Road Creature Rig" by NO DONT EAT ME CASEOH (Ferris wheel)',

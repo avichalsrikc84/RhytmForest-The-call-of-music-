@@ -58,6 +58,7 @@ function makeMats() {
     hive: lift(new THREE.MeshStandardMaterial({ map: hiveTexture(), roughness: 0.95, bumpScale: 0.6 })),
     hiveHole: lift(new THREE.MeshStandardMaterial({ color: '#120d08', roughness: 1 })),
     twigs: lift(new THREE.MeshStandardMaterial({ map: twigTexture(), roughness: 1 })),
+    lining: lift(new THREE.MeshStandardMaterial({ color: '#8c8250', roughness: 1, side: THREE.DoubleSide })),
     egg: lift(new THREE.MeshStandardMaterial({ color: '#a9d3d6', roughness: 0.35 })),
     speckled: lift(new THREE.MeshStandardMaterial({ map: speckleTexture(), roughness: 0.4 })),
     carving: lift(new THREE.MeshStandardMaterial({ map: signTextTexture(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 1 })),
@@ -166,6 +167,9 @@ function signTextTexture() {
 }
 
 // ── Shapes ───────────────────────────────────────────────────────────────────
+/** Where a nest's cup sits on its limb: this far out from the trunk surface and this far up (metres, at scale 1) */
+export const NEST_OUT = 0.95
+export const NEST_UP = 0.12
 const cyl = (rt: number, rb: number, h: number, seg = 10) => new THREE.CylinderGeometry(rt, rb, h, seg, 1).translate(0, h / 2, 0)
 const strip = (g: THREE.BufferGeometry) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g.index ? g.toNonIndexed() : g }
 const merge = (gs: THREE.BufferGeometry[]) => mergeGeometries(gs.map(strip), false)!
@@ -205,10 +209,52 @@ function makeShapes() {
   const hive = new THREE.LatheGeometry(hp, 18).translate(0, 0, 0.24)
   const hole = new THREE.CircleGeometry(0.06, 12).rotateX(Math.PI / 2).translate(0, -0.3, 0.24)
 
-  // Nest: a bowl of woven twigs in a fork of branches, eggs inside
-  const nest = new THREE.TorusGeometry(0.22, 0.09, 9, 22).rotateX(Math.PI / 2).scale(1, 0.75, 1).translate(0, 0, 0.3)
-  const nestBase = new THREE.SphereGeometry(0.24, 14, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.6, 1).translate(0, 0.02, 0.3)
-  const fork = remapBarkUV(merge([cyl(0.035, 0.05, 0.6, 7).rotateX(0.9).translate(0, -0.25, 0.02), cyl(0.03, 0.04, 0.5, 7).rotateX(-0.6).rotateZ(0.5).translate(0, -0.2, 0.25)]), false, 0.6, 0.04)
+  // Nest, built like a real one: a woven cup of twigs with loose ends sticking out, lined with soft
+  // grass, wedged in the fork at the end of a limb that grows out of the trunk. (Local +Z is out from
+  // the trunk; the cup's middle is NEST_OUT out and NEST_UP up.)
+  const nrng = seededRNG(31)
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z)
+  const stick = (r0: number, r1: number, from: THREE.Vector3, to: THREE.Vector3, seg = 5) => {
+    const d = to.clone().sub(from), len = d.length()
+    const g = cyl(r1, r0, len, seg)
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()))
+    return g.translate(from.x, from.y, from.z)
+  }
+  const NR = 0.15
+  const cup: THREE.BufferGeometry[] = []
+  // The woven wall: rings of short twigs laid round the cup, each ring a little wider than the last
+  for (let ring = 0; ring < 5; ring++) {
+    const y = ring * 0.032, r = NR * (0.55 + ring * 0.12), n = 15 + ring * 3
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + nrng() * 0.35, len = 0.1 + nrng() * 0.08
+      const g = cyl(0.0045 + nrng() * 0.004, 0.0055 + nrng() * 0.004, len, 4).rotateZ(-Math.PI / 2).translate(-len / 2, 0, 0)
+      g.rotateZ((nrng() - 0.5) * 0.5).rotateY(-a).translate(Math.sin(a) * r, y + (nrng() - 0.5) * 0.015, Math.cos(a) * r)
+      cup.push(g)
+    }
+  }
+  // A few loose twig ends poking out and up from the rim
+  for (let i = 0; i < 16; i++) {
+    const a = nrng() * Math.PI * 2, r0 = NR * (0.85 + nrng() * 0.2), len = 0.1 + nrng() * 0.14
+    const from = V(Math.sin(a) * r0, 0.07 + nrng() * 0.06, Math.cos(a) * r0)
+    const out = V(Math.sin(a), 0.2 + nrng() * 0.8, Math.cos(a)).normalize().multiplyScalar(len)
+    cup.push(stick(0.0045, 0.0028, from, from.clone().add(out), 4))
+  }
+  const nest = merge(cup)
+  // The solid underside of the cup, so no light shows through the weave
+  const nestBase = new THREE.SphereGeometry(NR * 0.9, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.75, 1).translate(0, 0.09, 0)
+  // Soft dry-grass lining inside
+  const nestLining = new THREE.SphereGeometry(NR * 0.78, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, 0.55, 1).translate(0, 0.115, 0)
+  nest.translate(0, 0.0, 0); nestBase.translate(0, 0, 0)
+  const nestShift = (g: THREE.BufferGeometry) => g.translate(0, NEST_UP, NEST_OUT)
+  nestShift(nest); nestShift(nestBase); nestShift(nestLining)
+  // The limb: grows out of the trunk, rising a little, with a fork under the nest
+  const fork = remapBarkUV(merge([
+    stick(0.07, 0.034, V(0, -0.1, -0.06), V(0, 0.02, NEST_OUT - 0.05), 8),
+    stick(0.026, 0.016, V(0, 0.0, NEST_OUT - 0.4), V(0.2, 0.1, NEST_OUT + 0.02), 6),
+    stick(0.026, 0.016, V(0, 0.0, NEST_OUT - 0.4), V(-0.2, 0.08, NEST_OUT + 0.0), 6),
+    stick(0.02, 0.012, V(0, 0.0, NEST_OUT - 0.2), V(0.1, 0.07, NEST_OUT + 0.17), 5),
+    stick(0.018, 0.01, V(0, 0.0, NEST_OUT - 0.55), V(-0.14, 0.2, NEST_OUT - 0.4), 5),
+  ]), false, 1.0, 0.04)
   const egg = new THREE.SphereGeometry(0.035, 12, 8).scale(1, 1.3, 1)
 
   // A flower: stem and head (the atlas picks which kind)
@@ -251,7 +297,7 @@ function makeShapes() {
   const shelf = new THREE.SphereGeometry(0.11, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.32, 1)
   const smallCap = merge([cyl(0.008, 0.01, 0.06, 5), new THREE.SphereGeometry(0.03, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2).translate(0, 0.06, 0)])
   return { wellRing, wellIn, wellTop, wellWater, wellFrame, wellRoof, bucket, rope, shrinePost, shrineBox, candle, candleFlame, woodLogs, woodEnds, stakes, mLog, mossCap, shelf, smallCap, LL, LR,
-    log, ends, inside, sticks, chimePost, tube, cordG, signPost, board, label, mound, digStick, flag, hive, hole, nest, nestBase, fork, egg, head, stem, berry }
+    log, ends, inside, sticks, chimePost, tube, cordG, signPost, board, label, mound, digStick, flag, hive, hole, nest, nestBase, nestLining, fork, egg, head, stem, berry }
 }
 
 /**

@@ -106,7 +106,7 @@ export default function Survival() {
         },
         act: () => {
           if (useSurvival.getState().fuel > 20) { say('The fire is roaring. It doesn\'t need more yet.'); return }
-          if (!spend({ wood: 3 })) { say('You need 3 firewood. Fallen branches lie all round the clearing.'); return }
+          if (!spend({ wood: 3 })) { say('You need 3 firewood. Woodpiles stand out in the forest: take firewood from them.'); return }
           useSurvival.getState().addFuel(10)
           useSurvival.getState().flag('fireStocked')
           playPickup()

@@ -46,7 +46,7 @@ export const DAYS: DayPlan[] = [
     done: 'The cabin is ready for the night. Bolt the door, and whatever knocks, don\'t answer.',
     tasks: [
       { id: 'd1-page', text: 'Find the first page of Meera\'s diary', goal: 1, progress: () => (useStory.getState().found.length ? 1 : 0), at: 'cabin', hint: 'Look on the cabin floor, by the bookshelf.' },
-      { id: 'd1-wood', text: 'Gather firewood', goal: 5, progress: got('wood'), hint: 'Fallen branches lie all around the clearing.' },
+      { id: 'd1-wood', text: 'Gather firewood', goal: 5, progress: got('wood'), hint: 'Take firewood from the woodpiles stacked out in the forest.' },
       { id: 'd1-food', text: 'Gather berries or mushrooms to eat', goal: 3, progress: got('berries', 'mushroom'), hint: 'Mushrooms grow at the foot of trees, in the shade.' },
       { id: 'd1-fire', text: 'Stock the cabin fireplace (3 wood)', goal: 1, progress: flag('fireStocked'), at: 'cabin', hint: 'Stand at the fireplace inside the cabin and press E.' },
       { id: 'd1-door', text: 'Before midnight, bolt the door from inside', goal: 1, progress: flag('bolted'), at: 'cabin', hint: 'Press L by the door, from the inside.' },

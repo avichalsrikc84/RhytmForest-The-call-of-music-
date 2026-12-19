@@ -41,7 +41,7 @@ const NIGHT: Spec = {
 
 const DAWN: Spec = {
   top: '#2b3a66', horizon: '#e3956f', ground: '#2a2620', skyOpacity: 1, sunGlow: 1.0, sunColor: '#ffb27a',
-  bg: '#2b3a66', fog: '#7a6a66', fogNear: 12, fogFar: 70,           // thicker morning mist
+  bg: '#2b3a66', fog: '#9a8a8c', fogNear: 70, fogFar: 175,          // clear air by day: only a faint far haze, no mist
   amb: '#6a5a70', ambI: 0.25,
   hemiSky: '#8a8ab0', hemiGround: '#1a1610', hemiI: 0.45,
   main: '#ffb27a', mainI: 0.9, sunWeight: 1,
@@ -51,7 +51,7 @@ const DAWN: Spec = {
 
 const MORNING: Spec = {
   top: '#4a82c6', horizon: '#cfe0e8', ground: '#3a3a30', skyOpacity: 1, sunGlow: 0.7, sunColor: '#ffe9c4',
-  bg: '#4a82c6', fog: '#a9bfc0', fogNear: 18, fogFar: 95,
+  bg: '#4a82c6', fog: '#a9bfc0', fogNear: 72, fogFar: 180,
   amb: '#b9c8d4', ambI: 0.4,
   hemiSky: '#bcd6f0', hemiGround: '#2a2418', hemiI: 0.7,
   main: '#ffe9c4', mainI: 2.0, sunWeight: 1,
@@ -61,7 +61,7 @@ const MORNING: Spec = {
 
 const NOON: Spec = {
   top: '#3d76c4', horizon: '#b5d2e6', ground: '#3a3a30', skyOpacity: 1, sunGlow: 0.55, sunColor: '#fff6e6',
-  bg: '#3d76c4', fog: '#a3bccb', fogNear: 25, fogFar: 110,
+  bg: '#3d76c4', fog: '#a3bccb', fogNear: 75, fogFar: 185,
   amb: '#c4d2de', ambI: 0.45,
   hemiSky: '#c4dcf5', hemiGround: '#2e2a1c', hemiI: 0.8,
   main: '#fff6e6', mainI: 2.6, sunWeight: 1,
@@ -71,7 +71,7 @@ const NOON: Spec = {
 
 const AFTERNOON: Spec = {
   top: '#4a79bd', horizon: '#d4d6c8', ground: '#3a3428', skyOpacity: 1, sunGlow: 0.75, sunColor: '#ffe2b0',
-  bg: '#4a79bd', fog: '#b3bcb0', fogNear: 22, fogFar: 105,
+  bg: '#4a79bd', fog: '#b3bcb0', fogNear: 74, fogFar: 182,
   amb: '#c8c4b8', ambI: 0.4,
   hemiSky: '#c8d4e8', hemiGround: '#2e2618', hemiI: 0.7,
   main: '#ffe2b0', mainI: 2.2, sunWeight: 1,
@@ -81,7 +81,7 @@ const AFTERNOON: Spec = {
 
 const SUNSET: Spec = {
   top: '#3a4677', horizon: '#f2913f', ground: '#2a2018', skyOpacity: 1, sunGlow: 1.3, sunColor: '#ff9a4a',
-  bg: '#3a4677', fog: '#8a6a58', fogNear: 18, fogFar: 90,
+  bg: '#3a4677', fog: '#8a6a58', fogNear: 60, fogFar: 165,
   amb: '#8a6a6a', ambI: 0.3,
   hemiSky: '#c89a8a', hemiGround: '#20160e', hemiI: 0.55,
   main: '#ff9a4a', mainI: 1.5, sunWeight: 1,

@@ -187,6 +187,9 @@ export default function MistLayer() {
       ;(u.uColor.value as THREE.Color).copy(tmpCol)
     }
     u.uFireGlow.value = 0.22 * daylight.fireflies
+    // Mist banks only in the dark (none by day)
+    const nightK = THREE.MathUtils.clamp((daylight.fireflies - 0.2) * 1.5, 0, 1)
+    if (mesh.current) mesh.current.visible = nightK > 0.01
 
     // Away from the clearing, the mist's centre glides along with you
     const far = Math.hypot(cam.x - WORLD_CENTER.x, cam.z - WORLD_CENTER.z) > 45
@@ -216,7 +219,7 @@ export default function MistLayer() {
       const thin = THREE.MathUtils.smoothstep(bb.r, FADE_R, FADE_R + 12)
       const dCam = Math.hypot(cam.x - x, cam.z - z)
       const near = THREE.MathUtils.smoothstep(dCam, 2.5, 9)
-      attrs.alpha.setX(i, bb.alpha * born * thin * near)
+      attrs.alpha.setX(i, bb.alpha * born * thin * near * nightK)
     }
     attrs.offset.needsUpdate = true
     attrs.size.needsUpdate = true

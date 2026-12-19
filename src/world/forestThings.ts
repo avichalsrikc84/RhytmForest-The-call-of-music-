@@ -13,7 +13,7 @@ import { gameClock } from './timeOfDay'
  *  drum     a hollow log to drum on
  *  dig      loose earth with a stick in it: dig for what's buried (once)
  *  hive     a wild beehive on a trunk: take honey (bees may sting)
- *  nest     a bird's nest in a low fork: peek in, sometimes find a feather
+ *  nest     a bird's nest on a limb of a tree, with a bird sitting in it by day: peek in, sometimes find a feather
  *  sign     a signpost that points the way to one of the places, and marks it on your map
  *  stone    an old mossy stone that whispers about the forest
  *  well     an old stone well: drink, and fill your flask
@@ -112,7 +112,7 @@ export function getThings(): Thing[] {
   for (let i = 0; i < 10; i++) add('woodpile', ground(14, 90, 1.3, 10, 'woodpile'))
   for (let i = 0; i < 10; i++) add('mushlog', ground(15, 96, 1.8, 10, 'mushlog'))
   for (let i = 0; i < 8; i++) onTrunk('hive', 2.35)
-  for (let i = 0; i < 10; i++) onTrunk('nest', 1.75)
+  for (let i = 0; i < 10; i++) onTrunk('nest', 2.7)
   // A signpost at the start of each trail, pointing the way
   const seen = new Set<string>()
   for (const c of cairns()) {
@@ -131,3 +131,7 @@ export function getThings(): Thing[] {
 const _near: Collider[] = []
 
 export const groundY = (t: Thing) => terrainHeight(t.x, t.z)
+/** Which bird nests here (by nest), and how big its nest is: a robin's is small, a magpie's is big. */
+export const NEST_BIRDS = [{ file: 'robin', size: 0.2, nest: 0.85 }, { file: 'blue-jay', size: 0.3, nest: 1.1 }, { file: 'red-cardinal', size: 0.23, nest: 0.9 }, { file: 'eurasian-magpie', size: 0.4, nest: 1.35 }] as const
+export const nestBird = (t: Thing) => NEST_BIRDS[t.id % NEST_BIRDS.length]
+export const nestScale = (t: Thing) => nestBird(t).nest

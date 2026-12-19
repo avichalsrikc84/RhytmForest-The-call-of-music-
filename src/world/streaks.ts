@@ -19,9 +19,8 @@ export interface Rare {
   glow: string
 }
 export const RARES: Rare[] = [
-  { id: 'spirit_deer', file: 'deer', label: 'spirit deer', days: 3, tint: '#f4f1ea', glow: '#9fd8ff' },
+  { id: 'spirit_deer', file: 'doe', label: 'spirit doe', days: 3, tint: '#f4f1ea', glow: '#9fd8ff' },
   { id: 'silver_fox', file: 'fox', label: 'silver fox', days: 5, tint: '#d8dde2', glow: '#c8e4ff' },
-  { id: 'golden_elk', file: 'elk', label: 'golden elk', days: 7, tint: '#ffd77a', glow: '#ffb640' },
 ]
 
 const KEY = 'rf.streak.v1'

@@ -65,8 +65,6 @@ const LEAP_REACH = 1.7
 
 /** Disguises it can take, from the animal models you have, with their real heights. */
 const DISGUISES: { file: string; label: string; height: number }[] = [
-  { file: 'deer', label: 'deer', height: 1.25 },
-  { file: 'elk', label: 'elk', height: 1.55 },
   { file: 'fox', label: 'fox', height: 0.55 },
 ].filter((d) => ANIMAL_URLS[d.file])
 
