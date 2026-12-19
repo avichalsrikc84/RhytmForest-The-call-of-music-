@@ -6,7 +6,7 @@
 **A first-person forest you can live in, listen in, and try to survive in.**
 
 ### [⬇ Download for Windows](https://github.com/avichalsrikc84/RhytmForest-The-call-of-music-/releases/latest)
-Get `RhythmForest_0.2.0_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
+Get `RhythmForest_0.2.1_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
 If Windows shows "Windows protected your PC", click **More info**, then **Run anyway** (the app is not code-signed).
 
 
@@ -73,7 +73,7 @@ There's a diary on the floor, and the fire is cold. Something knocks here at nig
 - 🔥 **Call the phoenix** with `B`: a golden ring opens in the sky, a great phoenix flies out and lands in front of you to hear your song, then flies back to the Mystic Tree.
 - 📸 **Photo mode** (`U`): hides the screen and saves a picture of the forest.
 - 🌠 **Shooting stars** cross the sky on clear nights.
-- 🦊 **Wildlife everywhere:** red squirrels, chipmunks, hares and robins by day; hedgehogs, badgers, raccoons, skunks and porcupines by night; frogs, toads, turtles, an otter and dragonflies at the pond; and rattlesnakes hiding beside the trails. Bats flit over the cabin after dark.
+- 🦊 **Wildlife everywhere:** red squirrels, chipmunks, hares and robins by day; hedgehogs, badgers, raccoons, skunks and porcupines by night; frogs, toads, turtles, an otter and dragonflies at the pond; and rattlesnakes hiding beside the trails. Bats flit over the cabin after dark. Their movement is built in code: each model gets a hidden skeleton, so legs swing in a real walking pattern, squirrels and frogs crouch and spring, birds bob their heads, and standing animals breathe, flick their tails and look around.
 
 ## 🎮 Controls
 

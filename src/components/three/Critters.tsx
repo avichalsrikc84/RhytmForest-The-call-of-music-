@@ -9,6 +9,7 @@ import { deepColliders } from '../../world/deepForest'
 import { pondReady, pondSpots, pondBlocked, POND_CENTRE, POND_WATER_Y } from '../../world/pondGround'
 import { warmObject } from './Performance'
 import { croak } from './Fauna'
+import { RIGS, buildDef, makeRig, animate, newPose, strideOf, type RigDef, type RigInst, type Pose } from './critterRig'
 
 /**
  * The small animals of the forest: squirrels, chipmunks, hares, robins, jays,
@@ -71,34 +72,28 @@ const CFG: Cfg[] = [
 const FOREST_SLOTS = 14
 const POND_SLOTS = 14
 
-// ── Loading: each model once, when first needed ─────────────────────────────
-interface Prepared { scene: THREE.Object3D; maxDim: number; cx: number; cy: number; cz: number; minY: number }
+// ── Loading: each model once, when first needed, given its own skeleton (see critterRig) ──
 const loader = new GLTFLoader()
-const cache = new Map<string, Promise<Prepared>>()
-function load(file: string): Promise<Prepared> {
+const cache = new Map<string, Promise<RigDef>>()
+function load(file: string, size: number): Promise<RigDef> {
   let p = cache.get(file)
   if (!p) {
     p = loader.loadAsync(`/models/fauna/${file}.glb`).then((g) => {
       g.scene.traverse((o) => {
         const m = o as THREE.Mesh
         if (!m.isMesh) return
-        m.castShadow = false
-        m.receiveShadow = false
         for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
           mat.userData.rfNoLift = true
           const std = mat as THREE.MeshStandardMaterial
           if (std.map) std.map.anisotropy = 4
         }
       })
-      const box = new THREE.Box3().setFromObject(g.scene)
-      const s = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3())
-      return { scene: g.scene, maxDim: Math.max(s.x, s.y, s.z, 1e-4), cx: c.x, cy: c.y, cz: c.z, minY: box.min.y }
+      return buildDef(g.scene, RIGS[file], size)
     })
     cache.set(file, p)
   }
   return p
-}
-const warmed = new Map<string, Promise<void>>()
+}const warmed = new Map<string, Promise<void>>()
 
 // ── Slots ────────────────────────────────────────────────────────────────────
 type Mode = 'sit' | 'alert' | 'hop' | 'forage' | 'walk' | 'flee' | 'fly'
@@ -117,6 +112,7 @@ interface Slot {
   phase: number; seed: number; croakT: number; fails: number
   gy: number; gp: number; ty: number; fy: number
   heading: number; steerT: number; v: number
+  rig: RigInst | null; pose: Pose; stride: number; px: number; pz: number; alertK: number; forageK: number
 }
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 const rand = (a: number, b: number) => a + Math.random() * (b - a)
@@ -142,6 +138,7 @@ function newSlot(pond: boolean): Slot {
     pond, group, fit: null, cfg: null, token: 0, ready: false, x: 0, z: 0, y: 0, yaw: 0, mode: 'sit', t: 0, wait: 0,
     fx: 0, fz: 0, tx: 0, tz: 0, hopT: 0, hopDur: 0.4, hopsLeft: 0, hopYaw: 0, fleeing: false,
     phase: 0, seed: Math.random() * 100, croakT: 4, fails: 0, gy: NaN, gp: 0, ty: 0, fy: 1, heading: 0, steerT: 0, v: 0,
+    rig: null, pose: newPose(), stride: 0.3, px: 0, pz: 0, alertK: 0, forageK: 0,
   }
 }
 
@@ -182,6 +179,7 @@ export default function Critters() {
     s.cfg = null
     s.group.visible = false
     if (s.fit) { s.group.remove(s.fit); s.fit = null }
+    s.rig = null
   }
 
   function place(s: Slot, c: Cfg): boolean {
@@ -230,23 +228,16 @@ export default function Critters() {
     s.wait = rand(0.5, 4)
     s.t = 0; s.gy = NaN; s.v = 0; s.fails = 0; s.fleeing = false
     s.croakT = rand(2, 9)
-    void load(c.file).then(async (p) => {
+    s.px = s.x; s.pz = s.z; s.alertK = 0; s.forageK = 0
+    s.pose = newPose(); s.pose.phase = Math.random()
+    void load(c.file, c.size).then(async (def) => {
       if (token !== s.token) return
-      const clone = p.scene.clone(true)
-      const fit = new THREE.Group()
-      const k = c.size / p.maxDim
-      clone.scale.setScalar(k)
-      if (c.style === 'fly') {
-        // Modelled lying flat, back toward +Z, head toward +Y: stand it up facing +Z
-        clone.position.set(-p.cx * k, -p.cy * k, -p.cz * k)
-        fit.rotation.set(-Math.PI / 2, Math.PI, 0, 'YXZ')
-      } else {
-        clone.position.set(-p.cx * k, -p.minY * k, -p.cz * k)
-      }
-      fit.add(clone)
+      const rig = makeRig(def)
+      const fit = rig.group
       s.group.add(fit)
       s.fit = fit
-      // Shaders and textures ready before it shows (once per kind of animal)
+      s.rig = rig
+      s.stride = strideOf(def)      // Shaders and textures ready before it shows (once per kind of animal)
       let w = warmed.get(c.file)
       if (!w) { w = warmObject(gl, fit, camera, scene); warmed.set(c.file, w) }
       await w
@@ -421,8 +412,20 @@ export default function Critters() {
       else if (c.style === 'walk') tickWalk(s, c, dt, pd, away, toPlayer)
       else tickFly(s, dt)
 
-      // ── Put it on the ground ──
-      let y: number, pitch = 0, roll = 0, yawOff = 0
+      // ── Pose its skeleton, and put it on the ground ──
+      const rig = s.rig!
+      const P = s.pose
+      const moved = Math.hypot(s.x - s.px, s.z - s.pz)
+      s.px = s.x; s.pz = s.z
+      P.t = t; P.seed = s.seed
+      s.alertK += ((s.mode === 'alert' ? 1 : 0) - s.alertK) * Math.min(1, dt * 6)
+      s.forageK += ((s.mode === 'forage' ? 1 : 0) - s.forageK) * Math.min(1, dt * 4)
+      P.alert = s.alertK; P.forage = s.forageK
+      // Head: looks at you when it's alert, otherwise glances about now and then
+      const glance = Math.sin(t * 0.6 + s.seed) * 0.6 * Math.max(0, Math.sin(t * 0.17 + s.seed * 2))
+      const wantYaw = s.alertK > 0.3 ? Math.max(-0.95, Math.min(0.95, wrap(toPlayer - s.yaw))) : glance
+      P.headYaw += (wantYaw - P.headYaw) * Math.min(1, dt * 5)
+      let y: number, pitch = 0, roll = 0
       if (c.style === 'fly') {
         y = s.fy + Math.sin(t * 7 + s.seed) * 0.02
         pitch = Math.min(0.35, s.v * 0.1)
@@ -433,24 +436,20 @@ export default function Critters() {
         s.gy += (gy - s.gy) * Math.min(1, dt * 12)
         y = s.gy
         if (c.style === 'hop') {
+          P.move = 0
+          P.hopK = s.mode === 'hop' ? Math.min(1, s.hopT) : -1
+          P.crouch = s.mode === 'sit' && s.wait < 0.35 ? 1 - Math.max(0, s.wait) / 0.35 : 0
           if (s.mode === 'hop') {
             const k = Math.min(1, s.hopT)
             y += c.size * 0.42 * 4 * k * (1 - k)
-            pitch = -0.5 + k * 1.0
-          } else if (s.mode === 'alert') {
-            pitch = -0.1
-          } else {
-            // Sitting: glances about, breathing
-            yawOff = Math.sin(t * 0.6 + s.seed) * 0.35 * Math.max(0, Math.sin(t * 0.17 + s.seed * 2))
-            pitch = Math.sin(t * 2.4 + s.seed) * 0.02
+            pitch = -0.4 + k * 0.8
           }
         } else {
           const sp = c.speed ?? 0.5
-          const moving = Math.min(1, s.v / Math.max(sp, 0.05))
-          s.phase += dt * Math.min(16, (s.v / Math.max(c.size * 0.22, 0.04)) * 3.2)
-          y += Math.abs(Math.sin(s.phase)) * c.size * 0.03 * moving
-          roll = Math.sin(s.phase) * 0.08 * moving
-          yawOff = Math.sin(s.phase) * 0.07 * moving
+          P.hopK = -1; P.crouch = 0
+          P.move += (Math.min(1, s.v / Math.max(0.04, sp * 0.55)) - P.move) * Math.min(1, dt * 10)
+          P.power = Math.min(1, s.v / Math.max(0.1, sp * 3.2))
+          if (moved > 1e-4) P.phase = (P.phase + moved / s.stride) % 1
           // Follows the slope under its head and tail
           const hl = c.size * 0.35
           const hF = terrainHeight(s.x + Math.sin(s.yaw) * hl, s.z + Math.cos(s.yaw) * hl)
@@ -458,16 +457,11 @@ export default function Critters() {
           const slope = Math.max(-0.4, Math.min(0.4, Math.atan2(hB - hF, hl * 2)))
           s.gp += (slope - s.gp) * Math.min(1, dt * 8)
           pitch = s.gp
-          if (s.mode === 'forage') {
-            // Nose down, sniffing along the ground
-            pitch += 0.12 + 0.1 * Math.sin(t * 2.6 + s.seed) * Math.max(0, Math.sin(t * 0.4 + s.seed))
-            yawOff = Math.sin(t * 0.9 + s.seed) * 0.18
-          } else if (s.mode === 'alert') pitch -= 0.1
         }
       }
+      animate(rig, P)
       s.group.position.set(s.x, y, s.z)
-      s.group.rotation.set(pitch, s.yaw + yawOff, roll)
-
+      s.group.rotation.set(pitch, s.yaw, roll)
       // Frogs and toads croak after dusk
       if (c.croak) {
         s.croakT -= dt
