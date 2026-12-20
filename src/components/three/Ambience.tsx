@@ -10,6 +10,7 @@ import { useSettings } from '../../world/settings'
 import { weather } from '../../world/rhythm'
 import { thunder as makeThunder } from './nightSynth'
 import { seasonNow, seasonLook } from '../../world/seasons'
+import { soundCaption } from '../../world/voice'
 
 let ENGINE: Engine | null = null
 
@@ -17,6 +18,7 @@ let ENGINE: Engine | null = null
 export function thunderClap(delay: number, loud: number) {
   const e = ENGINE
   if (!e || e.ctx.state !== 'running') return
+  window.setTimeout(() => soundCaption('[Thunder]'), delay * 1000)
   e.thunderBuf ??= makeThunder(e.ctx)
   const src = e.ctx.createBufferSource()
   src.buffer = e.thunderBuf

@@ -1,6 +1,12 @@
 import { ambienceHub } from './Ambience'
 import { CABIN_DOOR } from '../../world/layout'
 import * as synth from './nightSynth'
+import { soundCaption } from '../../world/voice'
+/** Captions for the night's sounds. */
+const SHOT_CAPTION: Record<string, string> = {
+  howl: '[A howl in the dark]', heartbeat: '[Your heart is pounding]', whisper: '[Someone whispers]',
+  scream: '[A scream]', thunder: '[Thunder]', creak: '[Something creaks]', growl: '[A low growl]', owl: '[An owl hoots]',
+}
 
 /**
  * Sounds for the Challava night, played through the forest's audio engine.
@@ -126,10 +132,11 @@ class NightAudio {
   }
 
   /** A one-off sound. */
-  play(name: Shot, where: Where, opts: { gain?: number; rate?: number; offset?: number; dur?: number } = {}): void {
+  play(name: Shot, where: Where, opts: { gain?: number; rate?: number; offset?: number; dur?: number; quiet?: boolean } = {}): void {
+    if (!opts.quiet) soundCaption(name === 'knock' ? (where === 'door' ? '[Knocking at the door]' : where === 'wall' ? '[Knocking on the wall]' : '[Knocking]') : SHOT_CAPTION[name] ?? '')
     // No scream recording: the howl, sped up into a shriek
     if (name === 'scream' && !this.bufs.scream && this.bufs.howl) {
-      return this.play('howl', where, { gain: (opts.gain ?? 1) * 0.9, rate: (opts.rate ?? 1) * 2.4, offset: 2.2, dur: 1.5 })
+      return this.play('howl', where, { gain: (opts.gain ?? 1) * 0.9, rate: (opts.rate ?? 1) * 2.4, offset: 2.2, dur: 1.5, quiet: true })
     }
     const b = this.bufs[name]
     if (!b || !this.ctx || !this.out) return

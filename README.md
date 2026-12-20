@@ -6,7 +6,7 @@
 **A first-person forest you can live in, listen in, and try to survive in.**
 
 ### [⬇ Download for Windows](https://github.com/avichalsrikc84/RhytmForest-The-call-of-music-/releases/latest)
-Get `RhythmForest_0.4.2_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
+Get `RhythmForest_0.5.0_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
 If Windows shows "Windows protected your PC", click **More info**, then **Run anyway** (the app is not code-signed).
 
 
@@ -158,6 +158,7 @@ The forest is built from the work of many generous artists:
 - **Characters:** hands by **1Matzh** · "Country Road Creature Rig" by
   **NO DONT EAT ME CASEOH (Ferris wheel)**
 - **Furniture, rocks, ferns, bark, ground and cabin textures:** [Poly Haven](https://polyhaven.com) *(CC0)*
+- **Voice-over:** recorded with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) *(Apache 2.0)*, voices af_heart (narrator) and bf_emma (Meera)
 - **The moon:** a NASA Lunar Reconnaissance Orbiter photograph
 - **Forest sounds:** recordings from Wikimedia Commons and others
 

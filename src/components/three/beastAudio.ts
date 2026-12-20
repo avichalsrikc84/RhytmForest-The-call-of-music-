@@ -1,4 +1,11 @@
 import { ambienceHub } from './Ambience'
+import { soundCaption } from '../../world/voice'
+/** Captions for the sounds that matter (ambient ones like the owl or rustling get none). */
+const CAPTION: Partial<Record<Sfx, string>> = {
+  growl: '[Growling]', snarl: '[Snarling]', bark: '[A bark]', howl: '[Wolves howling]', roar: '[A bear roars]',
+  grunt: '[A boar grunts]', squeal: '[A squeal]', rattle: '[A rattle in the leaves]', hiss: '[Hissing]',
+  crack: '[A branch snaps]', steps: '[Footsteps in the leaves]', thud: '[A heavy thud]', buzz: '[Bees buzzing]',
+}
 
 /**
  * Short sounds that come from a place in the forest: a wolf's snarl, the
@@ -46,6 +53,7 @@ function noise(ctx: AudioContext) {
 export function spatialSound(name: Sfx, x: number, y: number, z: number, opt: { gain?: number; rate?: number; flat?: boolean } = {}) {
   const io = ctxOut()
   if (!io) return
+  if (CAPTION[name] && (opt.gain ?? 1) > 0.15) soundCaption(CAPTION[name]!)
   const { ctx, out } = io
   const t0 = ctx.currentTime + 0.01
   const rate = opt.rate ?? 1

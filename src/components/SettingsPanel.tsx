@@ -83,6 +83,9 @@ export default function SettingsPanel() {
             <Slider label="Music" value={volume} onChange={setVolume} />
             <Slider label="Forest sounds" hint="Birds, wind, crickets, campfire, footsteps" value={s.forestVolume} onChange={(v) => s.update({ forestVolume: v })} />
             <Slider label="Challava" hint="Knocks, whispers, the chase and the chant" value={s.nightVolume} onChange={(v) => s.update({ nightVolume: v })} />
+            <Slider label="Voice-over" hint="Reads the story and what happens aloud. All the way left: off." value={s.voiceVolume}
+              show={(v) => (v < 0.02 ? 'Off' : `${Math.round(v * 100)}%`)} onChange={(v) => s.update({ voiceVolume: v })} />
+            <Toggle label="Captions" hint="Subtitles for the voice-over and for important sounds (knocks, growls, thunder)." value={s.captions} onChange={(v) => s.update({ captions: v })} />
             <Slider label="Mouse sensitivity" value={s.mouseSens} min={0.3} max={2.5} step={0.05} show={(v) => `${v.toFixed(2)}×`}
               onChange={(v) => s.update({ mouseSens: v })} />
 

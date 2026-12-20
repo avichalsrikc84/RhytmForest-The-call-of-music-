@@ -60,13 +60,14 @@ export function hueFor(videoId: string) {
 interface SongTreeStore {
   trees:      SongTree[]
   nearId:     string | null           // tree the player is standing next to
-  toast:      { text: string; at: number } | null
+  /** A message on screen. `spoken`: what the voice-over says instead, if different. */
+  toast:      { text: string; at: number; spoken?: string } | null
   plant:      (t: Omit<SongTree, 'id' | 'hue' | 'plantedAt'>) => void
   uproot:     (id: string) => void
   /** A planted song was played again (from its tree or anywhere else). */
   played:     (videoId: string) => void
   setNearId:  (id: string | null) => void
-  showToast:  (text: string) => void
+  showToast:  (text: string, spoken?: string) => void
 }
 
 export const useSongTrees = create<SongTreeStore>((set, get) => ({
@@ -104,7 +105,7 @@ export const useSongTrees = create<SongTreeStore>((set, get) => ({
     save(trees)
     set({ trees })
   },
-  showToast: (text) => set({ toast: { text, at: Date.now() } }),
+  showToast: (text, spoken) => set({ toast: { text, at: Date.now(), spoken } }),
 }))
 
 /** Start playing a planted song through the normal player. */

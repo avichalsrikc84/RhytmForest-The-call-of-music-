@@ -15,6 +15,13 @@ import { useSongTrees } from '../../world/songTrees'
 import { useForestStore } from '../../store/useForestStore'
 import { playPickup } from './footsteps'
 import { gameClock } from '../../world/timeOfDay'
+/** What the voice-over says when you pick each thing up. */
+const PICKUP_SAY: Record<Material, string> = {
+  wood: 'You pick up some firewood.', stone: 'You pick up a river stone.', mushroom: 'You pick a mushroom.',
+  berries: 'You pick some wild berries.', herbs: 'You gather some herbs.', pinecone: 'You pick up a pinecone.',
+  feather: 'You pick up a feather.', acorn: 'You pick up an acorn.', antler: 'You pick up a shed antler.',
+  glowshroom: 'You pick a glowing mushroom.',
+}
 
 /**
  * Things to gather in the forest: river stones, mushrooms, berries,
@@ -206,7 +213,7 @@ function Item({ p }: { p: Pickup }) {
       const craft = useCraft.getState()
       craft.add(p.kind)
       playPickup()
-      useSongTrees.getState().showToast(`+1 ${MATERIAL_NAMES[p.kind]} (${useCraft.getState().bag[p.kind]} in your bag)`)
+      useSongTrees.getState().showToast(`+1 ${MATERIAL_NAMES[p.kind]} (${useCraft.getState().bag[p.kind]} in your bag)`, PICKUP_SAY[p.kind])
       break
     }
   })

@@ -29,6 +29,7 @@ const CREDITS: [string, string[]][] = [
   ]],
   ['Everything else', [
     'Furniture, rocks, ferns, bark, ground, cabin and road textures: Poly Haven (CC0)',
+  'Voice-over: Kokoro-82M text-to-speech by hexgrad (Apache 2.0)',
     'Vehicles, the well, the bee hive, the bees and the road props: free CC0 models from mint.gg',
     'The moon: a NASA Lunar Reconnaissance Orbiter photograph',
     'Forest sounds: recordings from Wikimedia Commons and others (credits in the app\'s audio folder)',
