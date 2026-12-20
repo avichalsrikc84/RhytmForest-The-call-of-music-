@@ -35,6 +35,7 @@ import Meteors from './three/Meteors'
 import Fauna from './three/Fauna'
 import Critters from './three/Critters'
 import NestBirds from './three/NestBirds'
+import Props from './three/Props'
 import PhotoShot from './three/PhotoShot'
 import Prewarm from './three/Prewarm'
 import { FrameLimiter, WarmUp } from './three/Performance'
@@ -120,6 +121,8 @@ export default function ForestScene() {
             <Suspense fallback={null}><Critters /></Suspense>
             {/* Songbirds sitting in their nests in the trees */}
             <Suspense fallback={null}><NestBirds /></Suspense>
+            {/* The wells (a bucket on a rope) and the bee hives (lid, honey, bees) */}
+            <Suspense fallback={null}><Props /></Suspense>
             {/* Photo mode (U): saves a picture */}
             <PhotoShot />
           </ForestErrorBoundary>

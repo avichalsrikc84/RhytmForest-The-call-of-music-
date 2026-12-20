@@ -41,6 +41,8 @@ export interface RigCfg {
   swing?: number
   /** Body undulation for lizards, newts and the like */
   wave?: number
+  /** Flyers: the wings are everything above this height (a fraction of the height, 0 = the middle); otherwise everything out to the sides */
+  wingY?: number
 }
 
 const NAMES = ['root', 'hips', 'chest', 'head', 'tail1', 'tail2', 'FL', 'FR', 'BL', 'BR', 'wL', 'wR'] as const
@@ -118,7 +120,8 @@ export function buildDef(scene: THREE.Object3D, cfg: RigCfg, size: number): RigD
     P.FL = v(sp * W, legY, fz * L); P.FR = v(-sp * W, legY, fz * L)
     P.BL = v(sp * W, legY, bz * L); P.BR = v(-sp * W, legY, bz * L)
   }
-  P.wL = v(0.03 * W, 0.5 * H, 0.08 * L); P.wR = v(-0.03 * W, 0.5 * H, 0.08 * L)
+  const wy = cfg.kind === 'flyer' ? (cfg.wingY ?? 0) * H : 0.5 * H
+  P.wL = v(0.03 * W, wy, 0.08 * L); P.wR = v(-0.03 * W, wy, 0.08 * L)
 
   // ── Skin weights ──
   const pos = geo.attributes.position
@@ -134,7 +137,7 @@ export function buildDef(scene: THREE.Object3D, cfg: RigCfg, size: number): RigD
     w.fill(0)
     const yH = y / H, zL = z / L, s = zL + 0.5
     if (cfg.kind === 'flyer') {
-      const wing = ss(0.06, 0.2, Math.abs(x) / halfW)
+      const wing = cfg.wingY !== undefined ? ss(cfg.wingY - 0.03, cfg.wingY + 0.07, y / H) : ss(0.06, 0.2, Math.abs(x) / halfW)
       const side = ss(-0.02 * W, 0.02 * W, x)
       w[IDX.wL] = wing * side; w[IDX.wR] = wing * (1 - side)
       const r = 1 - wing
@@ -366,5 +369,6 @@ export const RIGS: Record<string, RigCfg> = {
   'european-brown-hare': { kind: 'upright', face: '+z', legTop: 0.16, headFrom: 0.72, neckY: 0.7, tailZ: -0.3, swing: 0.7, legSpread: 0.2 },
   'groundhog': { kind: 'upright', face: '+z', legTop: 0.14, headFrom: 0.72, neckY: 0.7, tailZ: -0.3, swing: 0.6, legSpread: 0.2 },
   // Flyer (lies flat in its file, head along its +Y)
+  'honey-bee': { kind: 'flyer', face: '+z', legTop: 0, headFrom: 0.8, neckY: 0.5, tailTo: 0.3, wingY: 0.03 },
   'blue-dragonfly': { kind: 'flyer', face: '-z', pre: [-Math.PI / 2, 0, 0], legTop: 0, headFrom: 0.8, neckY: 0.5, tailTo: 0.3 },
 }

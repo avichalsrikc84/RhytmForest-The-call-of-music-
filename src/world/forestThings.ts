@@ -12,7 +12,7 @@ import { gameClock } from './timeOfDay'
  *  chime    wind chimes on a post: ring them, they play a little tune
  *  drum     a hollow log to drum on
  *  dig      loose earth with a stick in it: dig for what's buried (once)
- *  hive     a wild beehive on a trunk: take honey (bees may sting)
+ *  hive     a bee hive box beside a tree: lift the lid, take honey, and run: the bees chase you
  *  nest     a bird's nest on a limb of a tree, with a bird sitting in it by day: peek in, sometimes find a feather
  *  sign     a signpost that points the way to one of the places, and marks it on your map
  *  stone    an old mossy stone that whispers about the forest
@@ -111,7 +111,7 @@ export function getThings(): Thing[] {
   for (let i = 0; i < 8; i++) add('shrine', ground(16, 95, 1.2, 16, 'shrine'), { n: i })
   for (let i = 0; i < 10; i++) add('woodpile', ground(14, 90, 1.3, 10, 'woodpile'))
   for (let i = 0; i < 10; i++) add('mushlog', ground(15, 96, 1.8, 10, 'mushlog'))
-  for (let i = 0; i < 8; i++) onTrunk('hive', 2.35)
+  for (let i = 0; i < 8; i++) onTrunk('hive', 0)
   for (let i = 0; i < 10; i++) onTrunk('nest', 2.7)
   // A signpost at the start of each trail, pointing the way
   const seen = new Set<string>()

@@ -63,10 +63,8 @@ const ROOF_SPOT = { x: -3.3, y: 4.83, z: CABIN.z, yaw: Math.PI / 2 }   // front 
 const LEAP_TIME = 0.95
 const LEAP_REACH = 1.7
 
-/** Disguises it can take, from the animal models you have, with their real heights. */
-const DISGUISES: { file: string; label: string; height: number }[] = [
-  { file: 'fox', label: 'fox', height: 0.55 },
-].filter((d) => ANIMAL_URLS[d.file])
+/** Disguises it can take (none now). */
+const DISGUISES: { file: string; label: string; height: number }[] = []   // (it no longer stands outside as an animal: a still animal by the fire looked like a bug)
 
 // ── Shared state of the creature (read by the models) ───────────────────────
 const C = {

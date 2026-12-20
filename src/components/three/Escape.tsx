@@ -4,6 +4,8 @@ import * as THREE from 'three'
 import { create } from 'zustand'
 import { cinematic } from '../../world/cinematic'
 import { routePoint, ROUTE_LEN, ROAD_AT, ROAD } from '../../world/escapeRoute'
+import { Highway, ROAD_HALF } from './Highway'
+import { vehicleSound } from './roadAudio'
 import { getColliders, terrainHeight, MYSTIC_TREE_XZ } from '../../world/layout'
 import { deepColliders } from '../../world/deepForest'
 import { escapeReady } from '../../world/objectives'
@@ -136,145 +138,8 @@ function startMusic() {
     },
   }
 }
-/** A truck going by: a rising and falling roar of tyres and engine, panned across. */
-function truckSound(x: number, z: number) {
-  const ctx = ambienceHub.ctx, out = ambienceHub.forest
-  if (!ctx || !out) return null
-  const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate)
-  const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
-  const n = ctx.createBufferSource(); n.buffer = b; n.loop = true
-  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 500
-  const eng = ctx.createOscillator(); eng.type = 'sawtooth'; eng.frequency.value = 48
-  const eg = ctx.createGain(); eg.gain.value = 0.25
-  const g = ctx.createGain(); g.gain.value = 0
-  const p = ctx.createPanner(); p.panningModel = 'equalpower'; p.refDistance = 6; p.rolloffFactor = 1.2
-  p.positionX.value = x; p.positionY.value = 1; p.positionZ.value = z
-  n.connect(f); eng.connect(eg); eg.connect(f); f.connect(g); g.connect(p); p.connect(out)
-  n.start(); eng.start()
-  return {
-    at: (px: number, pz: number, near: number) => {
-      p.positionX.value = px; p.positionZ.value = pz
-      g.gain.setTargetAtTime(0.9 * near, ctx.currentTime, 0.1)
-      f.frequency.setTargetAtTime(300 + near * 1500, ctx.currentTime, 0.1)
-    },
-    stop: () => { g.gain.setTargetAtTime(0, ctx.currentTime, 0.5); window.setTimeout(() => { n.stop(); eng.stop(); p.disconnect() }, 3000) },
-  }
-}
-
-// ── The highway at the forest's edge ──
-function roadTexture() {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 512
-  const g = c.getContext('2d')!
-  g.fillStyle = '#2b2c2e'; g.fillRect(0, 0, 128, 512)
-  // Grainy, patched asphalt
-  for (let i = 0; i < 2600; i++) { const v = 30 + Math.random() * 30; g.fillStyle = `rgba(${v},${v},${v + 2},0.5)`; g.fillRect(Math.random() * 128, Math.random() * 512, 1 + Math.random() * 2, 1 + Math.random() * 2) }
-  g.fillStyle = 'rgba(20,20,20,0.35)'; g.fillRect(40, 0, 18, 512); g.fillRect(74, 0, 16, 512)       // worn wheel tracks
-  g.fillStyle = '#d9d6c8'; g.fillRect(6, 0, 4, 512); g.fillRect(118, 0, 4, 512)                     // edge lines
-  g.fillStyle = '#e0b43c'; for (let y = 0; y < 512; y += 128) g.fillRect(62, y, 4, 70)              // dashed centre line
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 60); t.anisotropy = 4
-  return t
-}
-export function Highway({ truck }: { truck: React.MutableRefObject<THREE.Group | null> }) {
-  const hazardL = useRef<THREE.Mesh>(null), hazardR = useRef<THREE.Mesh>(null)
-  // The abandoned car's hazard lights blink
-  useFrame((st) => { const on = Math.floor(st.clock.elapsedTime * 1.6) % 2 === 0; if (hazardL.current) hazardL.current.visible = on; if (hazardR.current) hazardR.current.visible = on })
-  const tex = useMemo(() => roadTexture(), [])
-  const mats = useMemo(() => {
-    const mk = (p: THREE.MeshStandardMaterialParameters) => { const m = new THREE.MeshStandardMaterial(p); m.userData.rfNoLift = true; return m }
-    return {
-      road: mk({ map: tex, roughness: 0.92 }),
-      gravel: mk({ color: '#6a6252', roughness: 1 }),
-      metal: mk({ color: '#9aa1a6', roughness: 0.4, metalness: 0.7 }),
-      pole: mk({ color: '#4d5257', roughness: 0.6, metalness: 0.5 }),
-      sign: mk({ color: '#1f6a3c', roughness: 0.5 }),
-      white: mk({ color: '#e8e8e0', roughness: 0.6 }),
-      lamp: new THREE.MeshBasicMaterial({ color: '#ffcf8a', toneMapped: false }),
-      body: mk({ color: '#b8452f', roughness: 0.45, metalness: 0.3 }),
-      cab: mk({ color: '#2d3d52', roughness: 0.35, metalness: 0.4 }),
-      tyre: mk({ color: '#151515', roughness: 0.9 }),
-      glass: mk({ color: '#6f8792', roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.45 }),
-      bench: mk({ color: '#6b5337', roughness: 0.85 }),
-      carBody: mk({ color: '#4a6a7a', roughness: 0.55, metalness: 0.45 }),
-      hazard: new THREE.MeshBasicMaterial({ color: '#ff9a1a', toneMapped: false }),
-      head: new THREE.MeshBasicMaterial({ color: '#fff6dd', toneMapped: false }),
-      tail: new THREE.MeshBasicMaterial({ color: '#ff3020', toneMapped: false }),
-    }
-  }, [tex])
-  const glow = useMemo(() => { const m = new THREE.SpriteMaterial({ map: glowTexture('rgba(255,214,150,1)', 'rgba(255,170,80,0.25)'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }); m.userData.rfNoLift = true; return m }, [])
-  const postGeo = useMemo(() => new THREE.BoxGeometry(0.1, 0.72, 0.1), [])
-  const y = terrainHeight(ROAD.x, ROAD.z)
-  const lamps = [-120, -80, -40, 0, 40, 80, 120]
-  return (
-    <group position={[ROAD.x, y, ROAD.z]} rotation={[0, ROAD.yaw, 0]}>
-      {/* (Local space: +Z runs along the road, +X across it; the forest is on -X… see below) */}
-      <mesh material={mats.gravel} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} receiveShadow><planeGeometry args={[14, 420]} /></mesh>
-      <mesh material={mats.road} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.045, 0]} receiveShadow><planeGeometry args={[8.5, 420]} /></mesh>
-      {/* Guard rail on the far side */}
-      <mesh material={mats.metal} position={[6.2, 0.62, 0]} castShadow><boxGeometry args={[0.06, 0.32, 420]} /></mesh>
-      <instancedMesh args={[postGeo, mats.pole, 105]} ref={(m) => {
-        if (!m) return
-        const o = new THREE.Object3D()
-        for (let i = 0; i < 105; i++) { o.position.set(6.28, 0.36, -210 + i * 4); o.updateMatrix(); m.setMatrixAt(i, o.matrix) }
-        m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere()
-      }} />
-      {/* Street lamps, just coming on */}
-      {lamps.map((z, i) => (
-        <group key={i} position={[7.2, 0, z]}>
-          <mesh material={mats.pole} position={[0, 3.5, 0]} castShadow><cylinderGeometry args={[0.07, 0.1, 7, 8]} /></mesh>
-          <mesh material={mats.pole} position={[-1.1, 6.95, 0]}><boxGeometry args={[2.2, 0.08, 0.1]} /></mesh>
-          <mesh material={mats.lamp} position={[-2.1, 6.85, 0]}><boxGeometry args={[0.5, 0.1, 0.25]} /></mesh>
-          <sprite material={glow} position={[-2.1, 6.75, 0]} scale={[2.6, 2.6, 1]} />
-        </group>
-      ))}
-      {/* The road sign (Meera's page is pinned to its post) */}
-      <group position={[-5.6, 0, -6]} rotation={[0, Math.PI / 2, 0]}>
-        {[-0.9, 0.9].map((x) => <mesh key={x} material={mats.pole} position={[x, 1.3, 0]}><cylinderGeometry args={[0.05, 0.05, 2.6, 8]} /></mesh>)}
-        <mesh material={mats.sign} position={[0, 2.4, 0.04]} castShadow><boxGeometry args={[2.4, 1.0, 0.05]} /></mesh>
-        <mesh material={mats.white} position={[0, 2.4, 0.07]}><boxGeometry args={[2.2, 0.03, 0.01]} /></mesh>
-        <mesh material={mats.white} position={[-0.9, 1.3, 0.06]} rotation={[0, 0, 0.08]}><planeGeometry args={[0.2, 0.27]} /></mesh>
-      </group>
-      {/* A bus shelter on the forest side, a timetable nobody has updated in years */}
-      <group position={[-6.4, 0, 14]} rotation={[0, Math.PI / 2, 0]}>
-        {[-1.3, 1.3].map((x) => <mesh key={x} material={mats.pole} position={[x, 1.2, -0.5]} castShadow><boxGeometry args={[0.08, 2.4, 0.08]} /></mesh>)}
-        <mesh material={mats.pole} position={[0, 2.42, -0.15]} castShadow><boxGeometry args={[2.9, 0.06, 1.0]} /></mesh>
-        <mesh material={mats.glass} position={[0, 1.25, -0.62]}><boxGeometry args={[2.6, 2.2, 0.03]} /></mesh>
-        <mesh material={mats.bench} position={[0, 0.48, -0.42]} castShadow><boxGeometry args={[2.2, 0.06, 0.38]} /></mesh>
-        <mesh material={mats.sign} position={[1.6, 2.0, -0.1]}><cylinderGeometry args={[0.24, 0.24, 0.04, 16]} /></mesh>
-        <mesh material={mats.pole} position={[1.6, 1.0, -0.1]}><cylinderGeometry args={[0.03, 0.03, 2.0, 6]} /></mesh>
-      </group>
-      {/* An old car pulled onto the verge, abandoned, its hazard lights still blinking */}
-      <group position={[-5.4, 0, -26]} rotation={[0, 0.08, 0]}>
-        <mesh material={mats.carBody} position={[0, 0.62, 0]} castShadow><boxGeometry args={[1.75, 0.7, 4.2]} /></mesh>
-        <mesh material={mats.carBody} position={[0, 1.18, -0.2]} castShadow><boxGeometry args={[1.6, 0.5, 2.2]} /></mesh>
-        <mesh material={mats.glass} position={[0, 1.18, -0.2]}><boxGeometry args={[1.62, 0.42, 2.0]} /></mesh>
-        {[[-0.82, 1.35], [0.82, 1.35], [-0.82, -1.35], [0.82, -1.35]].map(([x, z], i) => (
-          <mesh key={i} material={mats.tyre} position={[x, 0.33, z]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.33, 0.33, 0.22, 14]} /></mesh>
-        ))}
-        <mesh ref={hazardL} material={mats.hazard} position={[-0.68, 0.72, -2.11]}><boxGeometry args={[0.24, 0.12, 0.02]} /></mesh>
-        <mesh ref={hazardR} material={mats.hazard} position={[0.68, 0.72, -2.11]}><boxGeometry args={[0.24, 0.12, 0.02]} /></mesh>
-      </group>
-      {/* Distance signs along the far verge */}
-      {[[-60, 'Town 12 km'], [70, 'Forest Road ends']].map(([z, _], i) => (
-        <group key={i} position={[6.9, 0, z as number]}>
-          <mesh material={mats.pole} position={[0, 1.1, 0]}><cylinderGeometry args={[0.04, 0.04, 2.2, 6]} /></mesh>
-          <mesh material={mats.white} position={[0, 2.1, 0]}><boxGeometry args={[0.05, 0.5, 1.3]} /></mesh>
-        </group>
-      ))}
-      {/* The truck that goes by */}
-      <group ref={truck} position={[-2.1, 0, -200]}>
-        <mesh material={mats.body} position={[0, 2.0, -2.2]} castShadow><boxGeometry args={[2.4, 2.6, 8.5]} /></mesh>
-        <mesh material={mats.cab} position={[0, 1.6, 3.2]} castShadow><boxGeometry args={[2.3, 2.2, 2.2]} /></mesh>
-        {[[-1.1, 3.6], [1.1, 3.6], [-1.1, -0.5], [1.1, -0.5], [-1.1, -4.8], [1.1, -4.8]].map(([x, z], i) => (
-          <mesh key={i} material={mats.tyre} position={[x, 0.5, z]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.5, 0.5, 0.35, 14]} /></mesh>
-        ))}
-        {[-0.8, 0.8].map((x) => <mesh key={x} material={mats.head} position={[x, 0.95, 4.31]}><boxGeometry args={[0.32, 0.18, 0.02]} /></mesh>)}
-        {[-0.8, 0.8].map((x) => <sprite key={`g${x}`} material={glow} position={[x, 0.95, 4.6]} scale={[2.2, 1.4, 1]} />)}
-        {[-1.0, 1.0].map((x) => <mesh key={`t${x}`} material={mats.tail} position={[x, 1.0, -6.47]}><boxGeometry args={[0.2, 0.14, 0.02]} /></mesh>)}
-      </group>
-    </group>
-  )
-}
+/** A truck going by (the shared vehicle sound). */
+const truckSound = (x: number, z: number) => vehicleSound(x, z, 1)
 
 export default function Escape() {
   const scene = useThree((s) => s.scene)
@@ -306,7 +171,7 @@ export default function Escape() {
       const c = Math.cos(ROAD.yaw), s = Math.sin(ROAD.yaw)
       return { x: ROAD.x + lx * c + lz * s, z: ROAD.z - lx * s + lz * c }
     }
-    const car = at(-5.4, -26), stop = at(-6.4, 14)
+    const car = at(-8.7, -26), stop = at(-12.8, 14)
     let searched = false
     const offs = [
       addSpot({
@@ -397,7 +262,7 @@ export default function Escape() {
         else {
           F.truckT += dt
           const along = (-200 + F.truckT * 22) * F.dir
-          if (truck.current) { truck.current.position.set(F.dir > 0 ? -2.1 : 2.1, 0, along); truck.current.rotation.y = F.dir > 0 ? 0 : Math.PI }
+          if (truck.current) { truck.current.position.set(F.dir > 0 ? -5.25 : 5.25, 0, along); truck.current.rotation.y = F.dir > 0 ? 0 : Math.PI }
           const wx = ROAD.x + ROAD.dir.x * along, wz = ROAD.z + ROAD.dir.z * along
           const pd = Math.hypot(wx - playerPos.x, wz - playerPos.z)
           F.snd?.at(wx, wz, Math.max(0, 1 - pd / 160))
@@ -421,7 +286,7 @@ export default function Escape() {
     if (st.stage === 'road' && path) {
       e.t += dt
       // Steps out of the trees onto the verge, slowing to a stop
-      e.s = Math.min(ROAD_AT - 5.5, e.s + Math.max(0, 1.4 - e.t * 0.12) * dt)
+      e.s = Math.min(ROAD_AT - (ROAD_HALF + 3.2), e.s + Math.max(0, 1.4 - e.t * 0.12) * dt)
       // The truck goes by
       if (e.t > 3 && e.truckT < 0) { e.truckT = 0; e.truck = truckSound(ROAD.x, ROAD.z) }
       if (e.truckT >= 0) {
@@ -560,7 +425,7 @@ export default function Escape() {
           </group>
         ))}
       </group>
-      {(stage === 'walk' || stage === 'road' || stage === 'done' || nearRoad) && <Highway truck={truck} />}
+      {(stage === 'walk' || stage === 'road' || stage === 'done' || nearRoad) && <Highway truck={truck} traffic={isFree()} />}
     </>
   )
 }

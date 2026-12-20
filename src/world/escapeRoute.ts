@@ -3,8 +3,8 @@
  * sixth evening, from Dadi's tree, south through the old trees and the deep
  * forest, to a highway that runs along the forest's edge.
  *
- * No trees grow on the path (deep forest) or near the road, so it opens up
- * the way a real forest edge does.
+ * No trees grow on the path (deep forest) or on the road and its verges; the forest
+ * goes on, thick, on both sides of the road.
  */
 /** Where the path starts: just past the Mystic Tree's roots. */
 const START = { x: -16, z: -21.5 }
@@ -12,11 +12,11 @@ const START = { x: -16, z: -21.5 }
 const DIR = { x: -0.174, z: -0.985 }
 const ACROSS = { x: 0.985, z: -0.174 }
 /** Length of the walk to the road (m). */
-export const ROUTE_LEN = 250
+export const ROUTE_LEN = 238
 /** The road crosses this far along the route. */
 export const ROAD_AT = 263
-/** Half the width of the road and its verges (no trees). */
-export const ROAD_CLEAR = 15
+/** Half the width of the road and its verges (no trees): the paved road is 20 m wide, and a gravel verge each side. */
+export const ROAD_CLEAR = 17
 
 /** A gentle wander, so it's a forest path and not a ruler line. */
 const wiggle = (s: number) => Math.sin(s * 0.034) * 7 + Math.sin(s * 0.09 + 1.3) * 2
@@ -55,11 +55,8 @@ export function routeCoords(x: number, z: number) {
 /** No trees here: on the path (past `fromS`), or along the road and its verges. */
 export function onEscapeClearing(x: number, z: number, pad = 0, fromS = 70) {
   const { s, off } = routeCoords(x, z)
-  // The road and its open verges, and the open ground beyond it
-  if (s > ROAD_AT - ROAD_CLEAR - pad) {
-    const across = (x - ROAD.x) * ROAD.dir.x + (z - ROAD.z) * ROAD.dir.z
-    if (Math.abs(across) < 260) return true
-  }
+  // The road and its verges: a strip across the forest (the trees stand on both sides of it)
+  if (Math.abs(s - ROAD_AT) < ROAD_CLEAR + pad) return true
   // The path itself (a little wider as it nears the road)
   return s > fromS && s < ROAD_AT && off < 3.2 + pad + Math.max(0, s - 220) * 0.12
 }

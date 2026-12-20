@@ -14,6 +14,7 @@ import { playerPos } from '../../world/shared'
 import { isFree } from '../../world/mode'
 import { spatialSound } from './beastAudio'
 import { playPickup } from './footsteps'
+import { propsAct } from './Props'
 import { thingMats, thingShapes, headGeometry, shrubMaterial, setSignNames, SIGN_ROWS, bushVariants, bushLeafMat, NEST_OUT, NEST_UP } from './forestThingsLook'
 
 /**
@@ -106,14 +107,8 @@ function actFor(t: Thing) {
       break
     }
     case 'hive': {
-      markUsed(t); spatialSound('buzz', ...at(), { gain: 1.3 })
-      // Smoke from the campfire would calm them; without it, they might sting you
-      if (!isFree() && Math.random() < 0.35) {
-        useSurvival.getState().hurt(4, 'stung by bees')
-        say('Bees! You grab a comb of honey and run, stung twice on the hand. (+food, -4 health)')
-      } else say('You ease a comb of honey out of the hollow while the bees murmur. It\'s the best thing you\'ve ever tasted.')
-      useSurvival.getState().change({ food: 24, health: 5 })
-      playPickup()
+      // The lid lifts, the honey comes out, and the bees come after you (see Props)
+      if (!propsAct.hive?.(t)) { markUsed(t); useSurvival.getState().change({ food: 24, health: 5 }); playPickup(); say('You ease a comb of honey out of the hive.') }
       break
     }
     case 'nest': {
@@ -138,13 +133,12 @@ function actFor(t: Thing) {
       break
     }
     case 'well': {
-      // Haul up the bucket: drink, and fill your flask
-      spatialSound('creak', ...at(), { gain: 0.6, rate: 1.4 })
-      window.setTimeout(() => spatialSound('splash', ...at(), { gain: 0.8 }), 900)
-      const s = useSurvival.getState()
-      s.change({ water: 45 }); s.setFlask(3)
-      playPickup()
-      say('You haul up the old bucket. The water is ice-cold and tastes of stone. You drink, and fill your flask.')
+      // The bucket goes down the rope into the shaft and comes back up full (see Props)
+      if (!propsAct.well?.(t)) {
+        const s = useSurvival.getState()
+        s.change({ water: 45 }); s.setFlask(3); playPickup()
+        say('You haul up the old bucket. The water is ice-cold and tastes of stone. You drink, and fill your flask.')
+      }
       break
     }
     case 'shrine': {
@@ -293,10 +287,7 @@ export default function ForestThings() {
     add('mound', S.mound, M.soil, of('dig').map((t) => mtx(t.x, groundY(t) - 0.02, t.z, t.rot, t.s, ready(t) ? t.s : t.s * 0.35, t.s)))
     add('digStick', S.digStick, M.darkBark, of('dig').map((t) => (ready(t) ? mtx(t.x, groundY(t), t.z, t.rot, t.s) : HIDE)))
     add('flag', S.flag, M.cloth, of('dig').map((t) => (ready(t) ? mtx(t.x, groundY(t), t.z, t.rot, t.s) : HIDE)))
-    // Hives and nests on the trunks
-    const hives = of('hive').map((t) => mtx(t.x, groundY(t) + t.h, t.z, t.rot, ready(t) ? 1 : 0.75))
-    add('hive', S.hive, M.hive, hives, true)
-    add('hiveHole', S.hole, M.hiveHole, hives)
+    // Nests on the limbs (the hives are real models: see Props)
     const nests = of('nest').map((t) => mtx(t.x, groundY(t) + t.h, t.z, t.rot, nestScale(t)))
     add('nest', S.nest, M.twigs, nests, true)
     add('nestBase', S.nestBase, M.twigs, nests)
@@ -312,16 +303,7 @@ export default function ForestThings() {
       }
     }
     add('eggs', S.egg, M.speckled, eggs)
-    // Wells
-    const wells = of('well').map((t) => mtx(t.x, groundY(t), t.z, t.rot, 1))
-    add('wellRing', S.wellRing, M.stoneWall, wells, true)
-    add('wellIn', S.wellIn, M.hollow, wells)
-    add('wellTop', S.wellTop, M.stoneWall, wells)
-    add('wellWater', S.wellWater, M.water, wells)
-    add('wellFrame', S.wellFrame, M.bark, wells, true)
-    add('wellRoof', S.wellRoof, M.planks, wells, true)
-    add('bucket', S.bucket, M.planks, wells)
-    add('rope', S.rope, M.cord, wells)
+    // (Wells are real models: see Props)
     // Shrines (the flame only while it's lit)
     const shrines = of('shrine').map((t) => mtx(t.x, groundY(t), t.z, t.rot, 1))
     add('shrinePost', S.shrinePost, M.darkBark, shrines, true)

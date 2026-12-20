@@ -9,7 +9,7 @@ import { POND_URLS } from './PondLife'
 import { fitModel, headBones } from './animalMotion'
 import { Pond } from './PondLife'
 import { Den, Workshop, Stones, Camp, Hollow, AltarThings } from './DeepPlaces'
-import { Highway } from './Escape'
+import { Highway } from './Highway'
 
 export const BENCH_URL = '/models/painted_wooden_bench/painted_wooden_bench.gltf'
 /** Fixed lists, so the hooks below always run in the same order. */
@@ -75,7 +75,7 @@ export default function Prewarm() {
       <Hollow />
       <AltarThings force />
       {/* The road at the end, so the walk out never stalls when it appears */}
-      <Highway truck={warmTruck} />
+      <Highway truck={warmTruck} traffic />
     </>
   )
 }

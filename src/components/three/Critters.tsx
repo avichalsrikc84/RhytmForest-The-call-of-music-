@@ -79,10 +79,10 @@ const POND_SLOTS = 8
 const loader = new GLTFLoader()
 const cache = new Map<string, Promise<RigDef>>()
 /** A model with its skeleton's skin weights worked out (once per kind of animal). */
-export function loadRig(file: string, size: number): Promise<RigDef> {
+export function loadRig(file: string, size: number, url = `/models/fauna/${file}.glb`): Promise<RigDef> {
   let p = cache.get(file)
   if (!p) {
-    p = loader.loadAsync(`/models/fauna/${file}.glb`).then((g) => {
+    p = loader.loadAsync(url).then((g) => {
       g.scene.traverse((o) => {
         const m = o as THREE.Mesh
         if (!m.isMesh) return

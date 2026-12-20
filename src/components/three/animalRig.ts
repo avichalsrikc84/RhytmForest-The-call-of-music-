@@ -181,10 +181,11 @@ const _headLat = new THREE.Vector3()
 // Some models only ship a near-motionless standing clip (the fox's barely
 // moves), so a still animal looked like a statue. This adds the small things a
 // live one does all the time, on top of whatever the clip says.
-export interface LifeBones { spine: THREE.Bone[]; tail: THREE.Bone[]; ears: THREE.Bone[] }
+export interface LifeBones { spine: THREE.Bone[]; tail: THREE.Bone[]; ears: THREE.Bone[]; head: THREE.Bone | null }
 
 export function findLifeBones(root: THREE.Object3D): LifeBones {
   const spine: THREE.Bone[] = [], tail: THREE.Bone[] = [], ears: THREE.Bone[] = []
+  let head: THREE.Bone | null = null
   root.traverse((o) => {
     const b = o as THREE.Bone
     if (!b.isBone) return
@@ -193,10 +194,11 @@ export function findLifeBones(root: THREE.Object3D): LifeBones {
     if (/^(Rig)?Tail[LMR]?[1-4]_\d+$/i.test(n)) tail.push(b)
     else if (/^(Rig)?(L|R)?Ear(L|R)?1_\d+$/i.test(n)) ears.push(b)
     else if (/^(Rig)?(Spine[12]?|Chest)_\d+$/i.test(n)) spine.push(b)
+    else if (!head && /^(Rig)?Head_?\d*_\d+$/i.test(n)) head = b
   })
   // Only the first three of a tail chain: the tip follows
   tail.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-  return { spine: spine.slice(0, 6), tail: tail.slice(0, 3), ears: ears.slice(0, 2) }
+  return { spine: spine.slice(0, 6), tail: tail.slice(0, 3), ears: ears.slice(0, 2), head }
 }
 
 /**
@@ -210,6 +212,13 @@ export function alive(
   const breath = Math.sin(t * 1.9 + seed) * 0.5 + Math.sin(t * 0.55 + seed * 2) * 0.15
   for (let i = 0; i < bones.spine.length; i++) {
     layer.rotateWorld(bones.spine[i], lateral, breath * 0.012 * stillness / Math.sqrt(bones.spine.length))
+  }
+  // Head: slowly looks about (a still animal turns its head, sniffs, glances back), so none ever stands like a statue
+  if (bones.head) {
+    const look = Math.sin(t * 0.43 + seed * 1.3) * 0.38 + Math.sin(t * 0.17 + seed * 2.9) * 0.3
+    const nod = Math.sin(t * 0.31 + seed) * 0.12 + Math.max(0, Math.sin(t * 0.21 + seed * 4)) ** 6 * 0.25
+    layer.rotateWorld(bones.head, UP, look * stillness)
+    layer.rotateWorld(bones.head, lateral, nod * stillness)
   }
   // Tail: a lazy sway, with a quick flick now and then
   const flick = Math.max(0, Math.sin(t * 0.37 + seed * 3.1)) ** 24
