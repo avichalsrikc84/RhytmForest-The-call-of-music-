@@ -6,7 +6,7 @@
 **A first-person forest you can live in, listen in, and try to survive in.**
 
 ### [⬇ Download for Windows](https://github.com/avichalsrikc84/RhytmForest-The-call-of-music-/releases/latest)
-Get `RhythmForest_0.4.0_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
+Get `RhythmForest_0.4.1_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
 If Windows shows "Windows protected your PC", click **More info**, then **Run anyway** (the app is not code-signed).
 
 

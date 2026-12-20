@@ -25,5 +25,6 @@ Models under CC Attribution need the author credited. Add one line per model:
 - doe.glb: "Realistic Animated Doe 3D Model" by WildMesh_3D, https://sketchfab.com/3d-models/b6172618aa304473a4cf7b9246c0a218, CC BY 4.0
 - wolf.glb: "WOLF - Realistic 3D Model (DEMO FREE)" by WildMesh_3D, https://sketchfab.com/3d-models/8840b859a566485c874a27b1731e1db8, CC BY-NC 4.0
 - boar.glb: "BOAR - Realistic 3D Model (DEMO FREE)" by WildMesh_3D, https://sketchfab.com/3d-models/a432fd38a899498e9a2abcc4d3027d87, CC BY-NC 4.0
+- moose.glb: "MOOSE - Realistic 3D Model (DEMO FREE)" by WildMesh_3D, https://sketchfab.com/3d-models/0ee3d3f1e02746c89d6a5754dfd2ee67, CC BY-NC 4.0
 - pheasant.glb: "PHEASANT - Realistic 3D Model (DEMO FREE)" by WildMesh_3D, https://sketchfab.com/3d-models/1718874ccea2434787a2d86dd5a7fab8, CC BY-NC 4.0
 (Textures shrunk and converted to WebP for the game. CC BY-NC models may not be used commercially.)
