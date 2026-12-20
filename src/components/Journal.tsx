@@ -3,6 +3,7 @@ import { friendOf, chaptersFor, useGifts } from '../world/friends'
 import { useSongTrees, treeGrowth, growthName, playSongTree } from '../world/songTrees'
 import { useStreak, RARES, DAY_GOAL_MIN } from '../world/streaks'
 import { seasonNow, SEASON_NAMES } from '../world/seasons'
+import { moonNow, updateMoon } from '../world/moon'
 import { useStory, PAGES, ENDINGS, RITUAL_PAGE, nextPage, canRelease } from '../world/story'
 import styles from './Journal.module.css'
 
@@ -46,6 +47,7 @@ export default function Journal() {
   }, [])
 
   if (!open) return null
+  updateMoon()
   const met = metAnimals()
   const sel = met.find((m) => m.id === pick) ?? met[0]
   const counts = new Map<string, number>()
@@ -58,7 +60,7 @@ export default function Journal() {
         <div className={styles.head}>
           <h2>Forest Journal</h2>
           <span className={styles.meta}>
-            {SEASON_NAMES[seasonNow.season]} · {streak.streak}-day streak (best {streak.best}) · {story.survived} night{story.survived === 1 ? '' : 's'} survived · {story.endings.length}/3 endings
+            {SEASON_NAMES[seasonNow.season]} · {moonNow.name} · {streak.streak}-day streak (best {streak.best}) · {story.survived} night{story.survived === 1 ? '' : 's'} survived · {story.endings.length}/3 endings
           </span>
           <button className={styles.close} onClick={() => setOpen(false)} aria-label="Close">×</button>
         </div>

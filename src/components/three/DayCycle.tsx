@@ -13,6 +13,7 @@ import { distanceCull } from './Performance'
 import { sceneIsReady } from '../../world/preload'
 import { useGfx, PRESETS } from '../../world/quality'
 import { leafLight } from '../../world/realism'
+import { moonNow, updateMoon, illumination } from '../../world/moon'
 
 /** Sun-shadow sharpness for the graphics level (changed live in Settings: see the effect below) */
 const SHADOW0 = PRESETS[useGfx.getState().level].shadow
@@ -188,6 +189,23 @@ function useMoonMats() {
       alphaMap: disc(128, 0.0, 0.5), transparent: true, depthWrite: false, fog: false, toneMapped: false,
       blending: THREE.AdditiveBlending, color: new THREE.Color('#9fb4d0'), opacity: 0.25,
     })
+    // Phase: shade the unlit part of the disc by lighting a sphere from a direction that
+    // swings round with the moon's age (uPhase 0..1; the blood moon is always full).
+    moon.userData.phase = { value: 0.5 }
+    moon.onBeforeCompile = (sh) => {
+      sh.uniforms.uPhase = moon.userData.phase
+      sh.fragmentShader = sh.fragmentShader
+        .replace('void main() {', 'uniform float uPhase;\nvoid main() {')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          {
+            vec2 q = (vMapUv - 0.5) / 0.47;
+            float z = sqrt(max(1.0 - dot(q, q), 0.0));
+            float a = uPhase * 6.2831853;
+            vec3 L = vec3(sin(a), 0.0, -cos(a));
+            float lit = smoothstep(-0.04, 0.06, dot(vec3(q.x, q.y, z), L));
+            diffuseColor.rgb *= mix(0.07, 1.0, lit);
+          }`)
+    }
     for (const m of [moon, halo]) m.userData.rfNoLift = true
     return { moon, halo }
   }, [])
@@ -440,7 +458,11 @@ export default function DayCycle({ bloom }: { bloom: React.RefObject<BloomEffect
       moonMats.moon.color.copy(MOON_PALE).lerp(MOON_RED, red)
       moonMats.moon.opacity = moonShow
       moonMats.halo.color.set('#9fb4d0').lerp(tmp.redHalo, red)
-      moonMats.halo.opacity = moonShow * (0.22 + red * 0.3)
+      // Today's real phase (the blood moon is always full)
+      updateMoon()
+      moonMats.moon.userData.phase.value = THREE.MathUtils.lerp(moonNow.phase, 0.5, red)
+      const lit = THREE.MathUtils.lerp(illumination(moonNow.phase), 1, red)
+      moonMats.halo.opacity = moonShow * (0.22 + red * 0.3) * (0.35 + 0.65 * lit)
     }
 
     if (main.current) {
