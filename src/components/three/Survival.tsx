@@ -76,7 +76,7 @@ function drink() {
 }
 
 export default function Survival() {
-  const last = useRef(gameClock.day * 24 + gameClock.hour)
+  const last = useRef(gameClock.elapsed)
   const tick = useRef(0)
   const scan = useRef(0)
   const warned = useRef<Record<string, number>>({})
@@ -324,7 +324,7 @@ export default function Survival() {
     }
 
     // Free play: no needs, no tasks, no days to survive
-    if (isFree()) { last.current = gameClock.day * 24 + gameClock.hour; return }
+    if (isFree()) { last.current = gameClock.elapsed; return }
 
     // ── Needs, a few times a second, by the forest's clock ──
     tick.current += dt
@@ -332,7 +332,7 @@ export default function Survival() {
     const step = tick.current
     tick.current = 0
     const s = useSurvival.getState()
-    const nowH = gameClock.day * 24 + gameClock.hour
+    const nowH = gameClock.elapsed
     let dh = nowH - last.current
     last.current = nowH
     if (dh < 0 || dh > 30) dh = 0                        // a new game, or a load

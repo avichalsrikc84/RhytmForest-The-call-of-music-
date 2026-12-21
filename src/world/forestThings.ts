@@ -42,7 +42,7 @@ export const COOLDOWN: Partial<Record<ThingType, number>> = { bush: 14, flowers:
 
 const KEY = 'rf.things.v1'
 let used: Record<string, number> = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } })()
-const abs = () => gameClock.day * 24 + gameClock.hour
+const abs = () => gameClock.elapsed
 /** Is this thing ready to use? */
 export function ready(t: Thing) {
   const u = used[t.id]

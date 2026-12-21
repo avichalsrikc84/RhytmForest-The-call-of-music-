@@ -10,7 +10,7 @@ import { useSettings } from '../../world/settings'
 import { weather } from '../../world/rhythm'
 import { thunder as makeThunder } from './nightSynth'
 import { seasonNow, seasonLook } from '../../world/seasons'
-import { soundCaption } from '../../world/voice'
+import { soundCaption, useCaptions, VOICE_DUCK } from '../../world/voice'
 
 let ENGINE: Engine | null = null
 
@@ -333,7 +333,7 @@ export default function Ambience() {
     e.nightOutdoorGain.gain.setTargetAtTime(inside ? 0.55 : 1, now, 0.35)
     e.nightBus.gain.setTargetAtTime(set.nightVolume, now, 0.15)
     // (During the night event the song is turned down instead, so the knocking is heard)
-    e.master.gain.setTargetAtTime(MIX.master * set.forestVolume * (isPlaying && nightEv.dread < 0.5 ? MIX.musicDuck : 1), now, T)
+    e.master.gain.setTargetAtTime(MIX.master * set.forestVolume * (isPlaying && nightEv.dread < 0.5 ? MIX.musicDuck : 1) * (useCaptions.getState().talking ? VOICE_DUCK.forest : 1), now, T)
   })
 
   return null

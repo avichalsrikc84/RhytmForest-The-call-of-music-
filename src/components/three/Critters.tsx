@@ -52,6 +52,12 @@ const CFG: Cfg[] = [
   // Forest, by day
   { file: 'red-squirrel', size: 0.34, style: 'tree', speed: 0.6, shy: 5.5, when: 'day', where: 'forest', w: 3, max: 2 },
   { file: 'eastern-chipmunk', size: 0.2, style: 'tree', speed: 0.45, shy: 4, when: 'day', where: 'forest', w: 2.5, max: 1 },
+  { file: 'gray-squirrel', size: 0.45, style: 'tree', speed: 0.65, shy: 5.5, when: 'day', where: 'forest', w: 2.5, max: 1 },
+  { file: 'fox-squirrel', size: 0.5, style: 'tree', speed: 0.6, shy: 5.5, when: 'day', where: 'forest', w: 2, max: 1 },
+  { file: 'pileated-woodpecker', size: 0.42, style: 'tree', speed: 0.3, shy: 6, when: 'day', where: 'forest', w: 1.5, max: 1 },
+  { file: 'yellow-bellied-marmot', size: 0.6, style: 'walk', speed: 0.4, shy: 7, when: 'day', where: 'forest', w: 1, max: 1, leash: 8 },
+  { file: 'cottontail-rabbit', size: 0.42, style: 'hop', shy: 7, when: 'any', where: 'forest', w: 1.6, max: 1, leash: 10 },
+  { file: 'weasel', size: 0.35, style: 'walk', speed: 1.0, shy: 7, when: 'any', where: 'forest', w: 1, max: 1, leash: 12 },
   { file: 'european-brown-hare', size: 0.5, style: 'hop', shy: 9, when: 'any', where: 'forest', w: 1.4, max: 1, leash: 12 },
   { file: 'groundhog', size: 0.5, style: 'walk', speed: 0.45, shy: 7, when: 'day', where: 'forest', w: 1.2, max: 1, leash: 9 },
   { file: 'pine-marten', size: 0.7, style: 'walk', speed: 1.1, shy: 8, when: 'day', where: 'forest', w: 1, max: 1, leash: 14 },
@@ -62,12 +68,16 @@ const CFG: Cfg[] = [
   { file: 'raccoon', size: 0.8, style: 'walk', speed: 0.6, shy: 7, when: 'night', where: 'forest', w: 2, max: 1, leash: 10 },
   { file: 'striped-skunk', size: 0.6, style: 'walk', speed: 0.45, shy: 5, when: 'night', where: 'forest', w: 1.5, max: 1, leash: 9 },
   { file: 'virginia-opossum', size: 0.75, style: 'walk', speed: 0.4, shy: 5, when: 'night', where: 'forest', w: 1.5, max: 1, leash: 9 },
+  { file: 'field-mouse', size: 0.15, style: 'walk', speed: 0.35, shy: 2.5, when: 'night', where: 'forest', w: 2, max: 1, leash: 5 },
   { file: 'north-american-porcupine', size: 0.7, style: 'walk', speed: 0.3, shy: 4, when: 'night', where: 'forest', w: 1, max: 1, leash: 8 },
   // Around Amma's pond
   { file: 'american-bullfrog', size: 0.18, style: 'hop', shy: 2.2, when: 'any', where: 'pond', w: 3, max: 2, croak: true, leash: 6 },
   { file: 'common-toad', size: 0.12, style: 'hop', shy: 2, when: 'any', where: 'pond', w: 2, max: 1, croak: true, leash: 6 },
   { file: 'spotted-salamander', size: 0.18, style: 'walk', speed: 0.08, shy: 1.6, when: 'any', where: 'pond', w: 1, max: 1, leash: 3 },
   { file: 'painted-turtle', size: 0.22, style: 'walk', speed: 0.06, shy: 3, when: 'any', where: 'pond', w: 1.5, max: 1, leash: 5 },
+  { file: 'north-american-beaver', size: 0.9, style: 'walk', speed: 0.35, shy: 7, when: 'any', where: 'pond', w: 1.6, max: 1, leash: 8 },
+  { file: 'american-mink', size: 0.6, style: 'walk', speed: 0.8, shy: 7, when: 'any', where: 'pond', w: 1, max: 1, leash: 10 },
+  { file: 'mallard-duck', size: 0.58, style: 'walk', speed: 0.35, shy: 6, when: 'day', where: 'pond', w: 2, max: 2, leash: 6, flock: true },
   { file: 'river-otter', size: 0.9, style: 'walk', speed: 0.7, shy: 8, when: 'any', where: 'pond', w: 1, max: 1, leash: 12 },
   { file: 'blue-dragonfly', size: 0.17, style: 'fly', shy: 0, when: 'day', where: 'pond', w: 4, max: 4 },
 ]
@@ -178,7 +188,16 @@ export default function Critters() {
 
   useEffect(() => {
     for (const s of [...forest, ...pondSlots]) root.add(s.group)
-    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__rfCritters = { forest, pondSlots }
+    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__rfCritters = {
+      forest, pondSlots,
+      /** Test: puts this animal in a forest slot near you. Returns where it is (or null). */
+      force: (file: string, slot = 0) => {
+        const c = CFG.find((x) => x.file === file), s = forest[slot]
+        if (!c || !s) return null
+        for (let k = 0; k < 20; k++) if (place(s, c)) { spawn(s, c); return { x: s.x, z: s.z, tree: !!s.tree } }
+        return null
+      },
+    }
     return () => { for (const s of [...forest, ...pondSlots]) root.remove(s.group) }
   }, [root, forest, pondSlots])
 

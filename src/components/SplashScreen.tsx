@@ -28,7 +28,7 @@ const CREDITS: [string, string[]][] = [
     'Hands by 1Matzh', '"Country Road Creature Rig" by NO DONT EAT ME CASEOH (Ferris wheel)',
   ]],
   ['Everything else', [
-    'Furniture, rocks, ferns, bark, ground, cabin and road textures: Poly Haven (CC0)',
+    'Furniture, rocks, ferns, bark, ground, cabin and road textures, grass, bushes and wild flowers: Poly Haven (CC0)',
   'Voice-over: Kokoro-82M text-to-speech by hexgrad (Apache 2.0)',
     'Vehicles, the well, the bee hive, the bees and the road props: free CC0 models from mint.gg',
     'The moon: a NASA Lunar Reconnaissance Orbiter photograph',

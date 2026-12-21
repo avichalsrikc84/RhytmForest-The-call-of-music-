@@ -127,7 +127,8 @@ export function inMidnightWindow() {
 
 /** Which night it is (a night that runs past midnight still counts as the evening's day). */
 export function nightKey() {
-  return gameClock.hour >= 12 ? gameClock.day : gameClock.day - 1
+  // Each real night of the clock (noon to noon) gets its own number, whatever the day number says
+  return Math.floor((gameClock.elapsed - 12) / 24)
 }
 
 // ── The day bed (Poly Haven vintage_day_bed at x -6.95, z 3.75, turned 90°) ──

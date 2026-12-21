@@ -201,8 +201,8 @@ function scatter(seed: number, clusters: number, perCluster: number, radius: num
   return pts
 }
 
-// ── Grass: ~26k blades, swayed on the GPU (no per-frame CPU work) ─────────────
-function GrassField() {
+// ── Grass: ~26k blades, swayed on the GPU (no per-frame CPU work). No longer drawn. ──
+export function GrassField() {
   const uniforms = useMemo(() => ({ uTime: { value: 0 }, uEnergy: { value: 0.3 } }), [])
 
   const { geo, mat, blades } = useMemo(() => {
@@ -329,9 +329,9 @@ function GroundDebris() {
       leafMat:   new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide }),
       twigMat:   new THREE.MeshStandardMaterial({ roughness: 0.95 }),
       pebbleMat: new THREE.MeshStandardMaterial({ roughness: 0.9, flatShading: true }),
-      leaves:  scatter(88, 350, 20, 60, 0.9),
-      twigs:   scatter(91, 600, 3, 60, 1.2),
-      pebbles: scatter(93, 500, 7, 60, 0.6),
+      leaves:  scatter(88, 900, 26, 70, 1.4),
+      twigs:   scatter(91, 900, 3, 70, 1.2),
+      pebbles: scatter(93, 600, 7, 70, 0.6),
     }
   }, [])
 
@@ -384,7 +384,7 @@ export default function Ground() {
       >
         <ForestFloor />
       </Suspense>
-      <GrassField />
+      {/* (The old painted grass blades gave way to real scanned grass: see Undergrowth.tsx) */}
       <GroundDebris />
     </group>
   )

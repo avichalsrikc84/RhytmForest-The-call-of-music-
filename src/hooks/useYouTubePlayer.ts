@@ -1,3 +1,4 @@
+import { useCaptions, VOICE_DUCK } from '../world/voice'
 import { useEffect } from 'react'
 import { useForestStore } from '../store/useForestStore'
 import { useNight } from '../world/night'
@@ -256,8 +257,10 @@ export function useYouTubePlayer() {
   }, [isPlaying])
 
   // Volume (turned right down while the Challava is around, so you hear it)
+  // (and dipped a little under the voice-over)
   const duck = useNight((s) => s.musicDuck)
+  const talking = useCaptions((s) => s.talking)
   useEffect(() => {
-    player?.setVolume?.(Math.round(volume * duck * 100))
-  }, [volume, duck])
+    player?.setVolume?.(Math.round(volume * duck * (talking ? VOICE_DUCK.music : 1) * 100))
+  }, [volume, duck, talking])
 }

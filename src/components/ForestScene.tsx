@@ -34,6 +34,7 @@ import Escape from './three/Escape'
 import Meteors from './three/Meteors'
 import Fauna from './three/Fauna'
 import Critters from './three/Critters'
+import Undergrowth from './three/Undergrowth'
 import NestBirds from './three/NestBirds'
 import Props from './three/Props'
 import PhotoShot from './three/PhotoShot'
@@ -119,6 +120,8 @@ export default function ForestScene() {
             <Fauna />
             {/* Squirrels and chipmunks on the trunks, turkeys, hedgehogs, badgers, frogs, turtles, dragonflies... */}
             <Suspense fallback={null}><Critters /></Suspense>
+            {/* Real grass, bushes, moss, flowers, bark and roots on the forest floor */}
+            <Suspense fallback={null}><Undergrowth /></Suspense>
             {/* Songbirds sitting in their nests in the trees */}
             <Suspense fallback={null}><NestBirds /></Suspense>
             {/* The wells (a bucket on a rope) and the bee hives (lid, honey, bees) */}

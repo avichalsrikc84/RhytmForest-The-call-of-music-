@@ -15,8 +15,15 @@ export type VoicePrio = 1 | 2 | 3
 interface Line { parts: string[]; who: Speaker; prio: VoicePrio; caption: boolean; tag?: string }
 
 /** What's on screen as captions: the sentence being spoken, and the last sound heard. */
-interface CaptionStore { speech: { text: string; id: number } | null; sound: { text: string; id: number } | null }
-export const useCaptions = create<CaptionStore>(() => ({ speech: null, sound: null }))
+interface CaptionStore {
+  speech: { text: string; id: number } | null
+  sound: { text: string; id: number } | null
+  /** Someone is speaking: music and forest sounds dip under the voice, like in a film. */
+  talking: boolean
+}
+export const useCaptions = create<CaptionStore>(() => ({ speech: null, sound: null, talking: false }))
+/** How far music and forest sounds drop while the voice-over speaks. */
+export const VOICE_DUCK = { music: 0.55, forest: 0.6 }
 
 let clips: Set<string> | null = null
 const clipsReady = fetch('/voice/index.json').then((r) => (r.ok ? r.json() : [])).then((l: string[]) => { clips = new Set(l) }).catch(() => { clips = new Set() })
@@ -92,11 +99,13 @@ function finish() {
   window.setTimeout(() => { if (!current && useCaptions.getState().speech?.id === id) useCaptions.setState({ speech: null }) }, 900)
   const n = queue.shift()
   if (n) start(n)
+  else useCaptions.setState({ talking: false })
 }
 
 function start(l: Line) {
   current = l
   part = 0
+  if (!useCaptions.getState().talking) useCaptions.setState({ talking: true })
   if (clips) playPart()
   else void clipsReady.then(() => { if (current === l) playPart() })
 }
@@ -132,6 +141,7 @@ export function stopVoice(tag?: string) {
   useCaptions.setState({ speech: null })
   const n = queue.shift()
   if (n) start(n)
+  else useCaptions.setState({ talking: false })
 }
 
 /** For tests: what's playing now. */

@@ -6,7 +6,7 @@
 **A first-person forest you can live in, listen in, and try to survive in.**
 
 ### [⬇ Download for Windows](https://github.com/avichalsrikc84/RhytmForest-The-call-of-music-/releases/latest)
-Get `RhythmForest_0.5.0_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
+Get `RhythmForest_0.6.0_x64-setup.exe`, run it, and open RhythmForest from the Start menu.
 If Windows shows "Windows protected your PC", click **More info**, then **Run anyway** (the app is not code-signed).
 
 
@@ -154,10 +154,10 @@ The forest is built from the work of many generous artists:
   and pheasant by **WildMesh_3D**, and the Trumpeter and Black Swans by
   **NHM Wien** (Natural History Museum Vienna) *(CC BY-NC)*
 - **Vehicles, well, bee hive, bees and road props** (sedans, SUV, pickups, box truck, semi truck, rusty wrecks, bus shelter, street light, guardrail, stop sign): free **CC0** models from [mint.gg](https://mint.gg/free-3d-models). **Road surface:** Poly Haven *(CC0)*
-- **Small wildlife** (squirrels, chipmunks, hares, groundhog, hedgehog, badger, raccoon, skunk, opossum, porcupine, pine marten, robin, blue jay, cardinal, magpie, wild turkey, bullfrog, toad, salamander, painted turtle, river otter, rattlesnake, copperhead, dragonfly): free **CC0** models from [mint.gg](https://mint.gg/free-3d-models)
+- **Small wildlife** (squirrels, chipmunks, hares, groundhog, hedgehog, badger, raccoon, skunk, opossum, porcupine, pine marten, gray and fox squirrels, beaver, mink, weasel, marmot, cottontail, field mouse, pileated woodpecker, mallard, robin, blue jay, cardinal, magpie, wild turkey, bullfrog, toad, salamander, painted turtle, river otter, rattlesnake, copperhead, dragonfly): free **CC0** models from [mint.gg](https://mint.gg/free-3d-models)
 - **Characters:** hands by **1Matzh** · "Country Road Creature Rig" by
   **NO DONT EAT ME CASEOH (Ferris wheel)**
-- **Furniture, rocks, ferns, bark, ground and cabin textures:** [Poly Haven](https://polyhaven.com) *(CC0)*
+- **Furniture, rocks, ferns, bark, ground and cabin textures, and the forest floor's grass, bushes, wild flowers, nettles, bark and roots:** [Poly Haven](https://polyhaven.com) *(CC0)*
 - **Voice-over:** recorded with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) *(Apache 2.0)*, voices af_heart (narrator) and bf_emma (Meera)
 - **The moon:** a NASA Lunar Reconnaissance Orbiter photograph
 - **Forest sounds:** recordings from Wikimedia Commons and others

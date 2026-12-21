@@ -28,7 +28,7 @@ interface SaveData {
   /** Seconds into the song. */
   at: number
   door: { want: boolean; locked: boolean }
-  clock?: { day: number; hour: number }
+  clock?: { day: number; hour: number; elapsed?: number; awake?: number }
   savedAt: number
 }
 
@@ -63,7 +63,11 @@ export function restore() {
   if (s.zone) useForestStore.setState({ currentZone: s.zone })
   if (typeof s.volume === 'number') st.setVolume(Math.min(1, Math.max(0, s.volume)))
   if (s.door) { cabinDoor.want = !!s.door.want && !s.door.locked; cabinDoor.locked = !!s.door.locked }
-  if (s.clock) { gameClock.day = Math.max(1, s.clock.day | 0); gameClock.hour = Math.min(23.99, Math.max(0, s.clock.hour)) }
+  if (s.clock) {
+    gameClock.day = Math.max(1, s.clock.day | 0); gameClock.hour = Math.min(23.99, Math.max(0, s.clock.hour))
+    gameClock.elapsed = typeof s.clock.elapsed === 'number' && s.clock.elapsed > 0 ? s.clock.elapsed : gameClock.day * 24 + gameClock.hour
+    gameClock.awake = typeof s.clock.awake === 'number' ? Math.min(23.99, Math.max(0, s.clock.awake)) : Math.max(0, gameClock.hour - 7)
+  }
   resume.track = s.track ?? null
   resume.at = s.at ?? 0
   resume.used = !resume.track
@@ -75,7 +79,7 @@ export function restore() {
 export function newGame() {
   const s = loaded
   if (s && typeof s.volume === 'number') useForestStore.getState().setVolume(Math.min(1, Math.max(0, s.volume)))
-  gameClock.day = 1; gameClock.hour = 7
+  gameClock.day = 1; gameClock.hour = 7; gameClock.elapsed = 24 + 7; gameClock.awake = 0
   cabinDoor.want = false; cabinDoor.locked = false; cabinDoor.ajar = 0
   resume.track = null; resume.used = true; songQueue.seekTo = null
   for (const k of ['rf.story.v1', 'rf.craft.v1', 'rf.gifts.v1', 'rf.pickups.v1', 'rf.places.v1', 'rf.challava.last.v1', 'rf.challava.tricks.v1']) {
@@ -104,7 +108,7 @@ export function save() {
     track: s.currentTrack ?? (resume.used ? null : resume.track),
     at: !s.currentTrack ? resume.at : s.trackProgress > 0.97 ? 0 : at,
     door: { want: cabinDoor.want, locked: cabinDoor.locked },
-    clock: { day: gameClock.day, hour: gameClock.hour },
+    clock: { day: gameClock.day, hour: gameClock.hour, elapsed: gameClock.elapsed, awake: gameClock.awake },
     savedAt: Date.now(),
   }
   try { localStorage.setItem(KEY, JSON.stringify(data)) } catch { /* storage full */ }

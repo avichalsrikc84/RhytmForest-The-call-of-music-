@@ -57,7 +57,7 @@ export const useGarden = create<GardenStore>((set, get) => ({
   set: (i, b) => { const beds = [...get().beds]; beds[i] = b; set({ beds }); try { localStorage.setItem(KEY, JSON.stringify(beds)) } catch { /* full */ } },
   reset: () => { set({ beds: [null, null, null, null] }); try { localStorage.removeItem(KEY) } catch { /* fine */ } },
 }))
-const now = () => gameClock.day * 24 + gameClock.hour
+const now = () => gameClock.elapsed
 /** 0 planted … 1 ready (a new game, with its clock reset, counts as ready). */
 const growth = (b: Bed) => { const d = now() - b.at; return d < 0 ? 1 : Math.min(1, d / GROW_HOURS) }
 
