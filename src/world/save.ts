@@ -1,5 +1,6 @@
 import { useSurvival } from './survival'
 import { useMyDiary } from './myDiary'
+import { resetCutscenes } from './cutscene'
 import { resetThings } from './forestThings'
 import { useGarden } from '../components/three/Homestead'
 import { useForestStore } from '../store/useForestStore'
@@ -90,6 +91,7 @@ export function newGame() {
   useCraft.setState({ bag: {}, owned: [], placed: {}, treats: 0, bundles: 0, wards: {}, blazeUntil: 0 })
   useGifts.setState({ items: [] })
   useMyDiary.getState().reset()
+  resetCutscenes()
   resetTrust()
   resetMind()
   // Six days, from the start: fresh needs, no kit, no clues

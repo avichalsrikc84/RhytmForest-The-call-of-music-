@@ -1,3 +1,4 @@
+import { playFirstNight, playChallava, cutscenePlaying } from '../../world/cutscene'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
@@ -416,6 +417,8 @@ export function startNight() {
   nightSound.prepare()
   nightSound.play('thunder', 'flat', { gain: 0.9 })
   nightSound.play('scream', 'flat', { gain: 0.25, rate: 0.55 })
+  // The very first night it comes: a cutscene of the clearing going silent
+  if (before === 0) playFirstNight()
   // Which night is this, and is it the last one?
   D.nightNo = useStory.getState().survived + 1
   D.final = isFinalNight()
@@ -708,6 +711,8 @@ function Director() {
 
   useFrame((_, rawDt) => {
     const dt = Math.min(rawDt, 0.05)
+    // (While a story cutscene plays it waits where it is, only fading into sight)
+    if (cutscenePlaying()) { C.vis += (C.visTarget - C.vis) * (1 - Math.exp(-C.fadeRate * dt)); return }
     const now = performance.now() / 1000
     const ns = useNight.getState()
     const indoors = isIndoors(playerPos.x, playerPos.z)
@@ -988,6 +993,8 @@ function Director() {
           const asAnimal = D.stalkN > 0 && DISGUISES.length > 0 && Math.random() < 0.3
           if (asAnimal) chooseDisguise()
           appear(p.x, p.z, asAnimal ? 'disguise' : 'creature', 'stand', D.stalkN === 0 ? 0.8 : 2.5)
+          // The first time ever it shows itself: a cutscene, close on it
+          if (D.stalkN === 0 && !asAnimal) playChallava(p.x, p.z, HEIGHT)
           if (D.stalkN > 0 && !asAnimal) { nightSound.place('creature', p.x, 2, p.z); nightSound.play('growl', 'creature', { gain: 1.4, rate: 0.5, dur: 3 }) }
           D.stalkT = 0; D.stalkLen = rnd(3.5, 6.5)
         }

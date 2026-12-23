@@ -109,11 +109,13 @@ export default function PlayerBody() {
     const v = moved > 2 ? 0 : moved / dt                  // (a jump across the map is a teleport)
     s.speed += (v - s.speed) * (1 - Math.exp(-8 * dt))
     // Sitting, asleep or in the story's film moments: no body (and your own eyes)
-    const hidden = f.seated || !awake || cinematic.active
-    const behind = !hidden && useView.getState().third && !isIndoors(playerPos.x, playerPos.z)
+    // (In a story cutscene you're seen standing where you are; in the escape film, not at all)
+    const hidden = f.seated || !awake || (cinematic.active && !cinematic.hold)
+    const behind = !hidden && !cinematic.active && useView.getState().third && !isIndoors(playerPos.x, playerPos.z)
     view.behind = behind
     g.visible = !hidden
     if (hidden) return
+    if (!cinematic.active) {
     // Facing where you look
     const yaw = camera.rotation.y
     let dy = yaw + Math.PI - s.yaw
@@ -123,6 +125,7 @@ export default function PlayerBody() {
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw)
     g.position.set(camera.position.x - fx * BACK, camera.position.y - EYE, camera.position.z - fz * BACK)
     g.rotation.set(0, s.yaw, 0)
+    }
     // Stand, walk or run, blended by speed (and played at the speed you're going)
     const sp = s.speed
     const wRun = THREE.MathUtils.clamp((sp - 2.6) / 1.6, 0, 1)
@@ -135,7 +138,7 @@ export default function PlayerBody() {
     rig.run.timeScale = THREE.MathUtils.clamp(sp / 4.6, 0.75, 1.4)
     rig.mixer.update(dt)
     // First person: tuck the head away (you're looking out of it)
-    if (rig.head) rig.head.scale.setScalar(behind ? 1 : 0.001)
+    if (rig.head) rig.head.scale.setScalar(behind || cinematic.active ? 1 : 0.001)
     // Third person: the camera moves back over your shoulder (never into the ground)
     if (behind) {
       camera.getWorldDirection(_dir)

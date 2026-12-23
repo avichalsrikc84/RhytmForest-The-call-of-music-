@@ -116,8 +116,8 @@ export const scaler = {
   base: Math.min(PRESETS[useGfx.getState().level].dprMax, Math.max(1, window.devicePixelRatio || 1)),
   /** Current fraction of full resolution. */
   scale: 1,
-  // (Never below 82%: lower than that the forest looks soft and blurry)
-  STEPS: [1, 0.9, 0.82],
+  // (82% and below look a little soft; 72% is only for holding a steady 30 when the card can't keep up)
+  STEPS: [1, 0.9, 0.82, 0.72],
   level: 0,
   apply: (_scale: number) => {},
   late: 0, total: 0, windowAt: 0, calmFor: 0, changedAt: 0, blockRaiseUntil: 0, raisedAt: -1e9,

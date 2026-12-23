@@ -11,4 +11,6 @@ export const cinematic = {
   /** Height of the ground under the camera (for the player's position). */
   ground: 0,
   flinch: 0,
+  /** A story cutscene (world/cutscene.ts): the camera is taken, but you stay where you are. */
+  hold: false,
 }

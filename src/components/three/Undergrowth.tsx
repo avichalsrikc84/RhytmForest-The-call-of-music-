@@ -235,6 +235,9 @@ function PlantKind({ k, ki, level, cell }: { k: Kind; ki: number; level: Level; 
   }, [k, variants.length])
 
   useEffect(() => {
+    // Each kind refills on its own frame (one after another), so stepping onto new ground never stalls a frame
+    const timer = window.setTimeout(() => refill(), ki * 40)
+    const refill = () => {
     const o = new THREE.Object3D()
     const counts = variants.map(() => 0)
     let raw = 0
@@ -273,6 +276,8 @@ function PlantKind({ k, ki, level, cell }: { k: Kind; ki: number; level: Level; 
         m.computeBoundingSphere()
       }
     })
+    }
+    return () => window.clearTimeout(timer)
   }, [cell, variants, level, reach, cap, ki])
 
   return (
@@ -290,7 +295,7 @@ export default function Undergrowth() {
   const cellRef = useRef({ x: NaN, z: NaN })
   const [cell, setCell] = useState<{ x: number; z: number }>({ x: NaN, z: NaN })
   useFrame((state) => {
-    if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__rfScene ??= state.scene
+    if (import.meta.env.DEV) { const w = window as unknown as Record<string, unknown>; w.__rfScene ??= state.scene; w.__rfGl ??= state.gl }
     wind.uTime.value = state.clock.elapsedTime
     wind.uEnergy.value = useForestStore.getState().energy
     const cx = Math.floor(playerPos.x / CELL), cz = Math.floor(playerPos.z / CELL)

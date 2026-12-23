@@ -37,6 +37,7 @@ import Critters from './three/Critters'
 import Undergrowth from './three/Undergrowth'
 import DiaryBook from './three/DiaryBook'
 import PlayerBody from './three/PlayerBody'
+import Cutscenes from './three/Cutscenes'
 import NestBirds from './three/NestBirds'
 import Props from './three/Props'
 import PhotoShot from './three/PhotoShot'
@@ -78,6 +79,8 @@ export default function ForestScene() {
           <FpsMeter />
           {/* Order matters: camera moves first, then the hand follows it, then the bird reads the palm */}
           <PlayerController />
+          {/* Story cutscenes: they take the camera for a moment */}
+          <Cutscenes />
           <PlayerHand />
           <ForestErrorBoundary>
             {/* You: a whole character (T to see yourself from behind) */}

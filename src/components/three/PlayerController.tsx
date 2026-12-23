@@ -107,6 +107,7 @@ export default function PlayerController() {
     }
     const onMouse = (e: MouseEvent) => {
       if (document.pointerLockElement !== canvas) return
+      if (cinematic.active) return            // (a scene is playing: you'll be looking where you were)
       const sens = MOUSE_SENS * useSettings.getState().mouseSens
       yaw.current  -= e.movementX * sens
       pitch.current = THREE.MathUtils.clamp(pitch.current - e.movementY * sens, -1.35, 1.35)
@@ -254,6 +255,8 @@ export default function PlayerController() {
     const ns = useNight.getState()
 
     // ── A scripted camera (the escape): it moves you; you only look ─────────
+    // (A story cutscene moves the camera itself; you just stand still)
+    if (cinematic.active && cinematic.hold) { vel.current.set(0, 0, 0); return }
     if (cinematic.active) {
       camera.position.set(cinematic.x, cinematic.y, cinematic.z)
       camera.rotation.set(cinematic.pitch, cinematic.yaw, cinematic.roll)

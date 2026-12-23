@@ -27,6 +27,8 @@ import { startStreaks } from './world/streaks'
 import { startVoice } from './world/voiceHooks'
 import { startDiary } from './world/myDiary'
 import MyDiary from './components/MyDiary'
+import CutsceneOverlay from './components/CutsceneOverlay'
+import { useCutscene } from './world/cutscene'
 import Captions from './components/Captions'
 
 import { useForestStore } from './store/useForestStore'
@@ -44,6 +46,7 @@ function Forest() {
   // (The walk out at the end is a film: no UI)
   const photo = usePhoto((s) => s.on)
   const escaping = useEscape((s) => s.stage === 'walk' || s.stage === 'road')
+  const film = useCutscene((s) => !!s.playing)
   useEffect(() => { startAutosave(); startStreaks(); startVoice(); startDiary() }, [])
   // Dark veil until every shader is compiled, then a slow fade into the forest
   const [sceneReady, setSceneReady] = useState(false)
@@ -75,7 +78,7 @@ function Forest() {
         </div>
       )}
       {/* Everything fades away while sitting by the fire, or lying on the day bed */}
-      <div className={seated || !awake || escaping || photo ? styles.uiHidden : styles.ui}>
+      <div className={seated || !awake || escaping || photo || film ? styles.uiHidden : styles.ui}>
         <HUD />
         <ZonePanel />
       <MiniMap />
@@ -99,6 +102,7 @@ function Forest() {
       <Narration />
       <EscapeOverlay />
       <MyDiary />
+      <CutsceneOverlay />
       <Captions />
     </>
   )

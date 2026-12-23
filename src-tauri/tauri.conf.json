@@ -1,6 +1,6 @@
 {
   "productName": "RhythmForest",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "identifier": "com.rhythmforest.app",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -22,7 +22,8 @@
         "maximized": true,
         "decorations": true,
         "transparent": false,
-        "center": true
+        "center": true,
+        "additionalBrowserArgs": "--disable-features=msWebOoUI,msPdfOOUI,msSmartScreenProtection --force_high_performance_gpu --ignore-gpu-blocklist"
       }
     ],
     "security": {

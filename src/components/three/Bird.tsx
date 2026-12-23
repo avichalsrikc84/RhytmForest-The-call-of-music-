@@ -11,6 +11,7 @@ import { collidersNear, inCabinPlot, type Collider } from '../../world/layout'
 import { pondBlocked } from '../../world/pondGround'
 import { ANIMAL_URLS } from '../../world/animals'
 import { extendLoader } from './Animals'
+import { playPhoenix } from '../../world/cutscene'
 
 /** The messenger is the phoenix (phoenix.glb); without the model, a small bird stands in. */
 const PHOENIX_URL = ANIMAL_URLS.phoenix as string | undefined
@@ -88,15 +89,19 @@ function PhoenixBody({ url }: { url: string }) {
     return { obj, mixer, action, foldAt }
   }, [scene, animations])
 
+  const still = useRef(0)
   useFrame((_, rawDt) => {
     if (!action) return
     const dt = Math.min(rawDt, 0.05)
     if (owlDrive.flying) {
       action.timeScale = owlDrive.flare > 0 ? 1.6 : 1
+      still.current = 0
     } else {
-      // Perched: settle into the folded pose
+      // Perched: settle into the folded pose, then stop working out its 156 bones every frame
       action.timeScale = 0
       action.time = foldAt
+      if (still.current > 3) return
+      still.current++
     }
     mixer.update(dt)
   })
@@ -390,6 +395,8 @@ export default function Bird() {
       tmp.trail.forEach((v) => v.copy(portal.pos))
       portal.t = 0
       s.start = clock.elapsedTime + PORTAL_DELAY
+      // The very first time: a cutscene of it coming to you
+      playPhoenix(portal.pos.clone(), landing.clone())
     }
   }, [birdPhase, clock, tmp, camera])
 
