@@ -245,7 +245,7 @@ export default function Escape() {
         if (escapeReady() && !night.active && !useSurvival.getState().flags.escaped && useNight.getState().awake) {
           st.set({ stage: 'spirits' })
           useSurvival.getState().addClue('spirits')
-          useSongTrees.getState().showToast('Lights are moving between the trees by Dadi\'s tree. They\'re waiting for you.')
+          useSongTrees.getState().showToast('Lights are moving between the trees by Dadi\'s tree. They\'re waiting for you.', true)
           useNarration.getState().tell({ title: CLUES.spirits.title, lines: CLUES.spirits.text, tone: 'story' })
           window.setTimeout(() => { if (!E.current.path) E.current.path = relaxedPath() }, 1500)
         }

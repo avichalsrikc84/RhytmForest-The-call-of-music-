@@ -9,7 +9,7 @@ import { useNarration } from '../../world/narration'
 import { useNight, night, isIndoors } from '../../world/night'
 import { gameClock, daylight } from '../../world/timeOfDay'
 import { playerPos, cabinDoor } from '../../world/shared'
-import { CAMPFIRE_XZ, terrainHeight } from '../../world/layout'
+import { CAMPFIRE_XZ, terrainHeight, SEATS } from '../../world/layout'
 import { PLACE } from '../../world/places'
 import { pondSpots, pondReady, POND_BENCH, POND_WATER_Y, POND_CENTRE } from '../../world/pondGround'
 import { useForestStore } from '../../store/useForestStore'
@@ -318,7 +318,11 @@ export default function Survival() {
     if (scan.current <= 0) {
       scan.current = 0.2
       const seated = useForestStore.getState().seated
-      const { spot, label } = ns.awake && !seated ? findSpot(playerPos.x, playerPos.z) : { spot: null, label: null }
+      let { spot, label } = ns.awake && !seated ? findSpot(playerPos.x, playerPos.z) : { spot: null, label: null }
+      // A seat right beside you is what E does (its own prompt shows): no second prompt for something further off
+      const f = useForestStore.getState()
+      const seat = f.nearSeat ? SEATS.find((x) => x.id === f.seatId) : undefined
+      if (spot && seat && Math.hypot(playerPos.x - seat.x, playerPos.z - seat.z) < Math.hypot(playerPos.x - spot.x, playerPos.z - spot.z)) { spot = null; label = null }
       const cur = useInteract.getState()
       if (cur.near !== spot || cur.label !== label) cur.set(spot, label)
     }
@@ -352,7 +356,7 @@ export default function Survival() {
     }
     // A day's tasks all done: what you've learned
     const { today } = todaysPlan(true)
-    if (today.tasks.every(taskDone) && s.flag(`daydone:${d}`)) say(`Day ${d}: all done. ${today.done}`)
+    if (today.tasks.every(taskDone) && s.flag(`daydone:${d}`)) useSongTrees.getState().showToast(`Day ${d}: all done. ${today.done}`, today.done)
 
     if (!ns.awake || dh <= 0) return
     const harder = 1 + difficulty() * 0.6

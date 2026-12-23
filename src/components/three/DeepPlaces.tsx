@@ -340,7 +340,7 @@ export default function DeepPlaces() {
         if (p.id === 'pond') { for (const u of POND_URLS) useGLTF.preload(u); useGLTF.preload(M('painted_wooden_bench')) }
       }
       if (n !== near.current[p.id]) { near.current[p.id] = n; changed = true }
-      if (d < p.clear + 2 && usePlaces.getState().discover(p.id)) useSongTrees.getState().showToast(`${p.name}. ${p.found}`)
+      if (d < p.clear + 2 && usePlaces.getState().discover(p.id)) useSongTrees.getState().showToast(`${p.name}. ${p.found}`, p.found)
     }
     if (changed) {
       // Solid things in the places that are drawn

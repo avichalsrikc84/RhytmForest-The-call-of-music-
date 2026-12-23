@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
+import { view } from '../../world/view'
 import { RoundedBox, useGLTF } from '@react-three/drei'
 import { Suspense } from 'react'
 import { HANDS_URL } from '../../world/models'
@@ -255,7 +256,8 @@ function RealArms({ url }: { url: string }) {
     const s = state.current
     s.raise += ((want === 'none' ? 0 : 1) - s.raise) * (1 - Math.exp(-5 * dt))
     const k = smooth(THREE.MathUtils.clamp(s.raise, 0, 1))
-    r.visible = s.raise > 0.01
+    // (Third person: your character's own arms are there; no floating hands at the camera)
+    r.visible = s.raise > 0.01 && !view.behind
     // Hidden: skip its 1,000+ bones entirely
     r.matrixWorldAutoUpdate = r.visible
     if (!r.visible) { if (food.current) food.current.visible = false; return }

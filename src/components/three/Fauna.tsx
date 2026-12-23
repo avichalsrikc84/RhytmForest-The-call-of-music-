@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
+import { useGLTF } from '@react-three/drei'
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { seededRNG } from '../../utils/rng'
@@ -147,6 +149,71 @@ function Bats() {
   )
 }
 
+// ── Real bats: a rigged model with its own wing-beat, one copy per bat ──────────
+const BAT_URL = '/models/fauna/bat.glb'
+/** The model is 3.08 units wing tip to wing tip; a real bat's wings span about 35 cm. */
+const BAT_SCALE = 0.35 / 3.08
+function RealBats() {
+  const { scene, animations } = useGLTF(BAT_URL)
+  const N = 9
+  const flock = useMemo(() => {
+    const rng = seededRNG(909)
+    return Array.from({ length: N }, () => {
+      const holder = new THREE.Group()
+      // (The model's head points along -x: turn it to face +z, the way it flies)
+      const model = cloneSkinned(scene)
+      model.rotation.y = Math.PI / 2
+      model.scale.setScalar(BAT_SCALE * (0.85 + rng() * 0.3))
+      model.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (m.isMesh) { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; (m.material as THREE.Material).userData.rfNoLift = true }
+      })
+      holder.add(model)
+      const mixer = new THREE.AnimationMixer(model)
+      const act = mixer.clipAction(animations[0])
+      act.play()
+      act.time = rng() * animations[0].duration
+      // A real bat beats its wings several times a second; each one a little different
+      act.timeScale = 2.3 + rng() * 1.2
+      return {
+        holder, mixer,
+        cx: CAMPFIRE_XZ.x + (rng() - 0.5) * 16, cz: CAMPFIRE_XZ.z - 2 + (rng() - 0.5) * 14,
+        r: 3 + rng() * 6, h: 4 + rng() * 5, sp: 0.6 + rng() * 0.7, ph: rng() * 6.28, dir: rng() < 0.5 ? -1 : 1, wob: 0.5 + rng() * 1.5,
+      }
+    })
+  }, [scene, animations])
+  const root = useRef<THREE.Group>(null)
+  useEffect(() => {
+    const g = root.current
+    if (!g) return
+    for (const b of flock) g.add(b.holder)
+    return () => { for (const b of flock) { g.remove(b.holder); b.mixer.stopAllAction() } }
+  }, [flock])
+  useFrame((s, dt) => {
+    const g = root.current
+    if (!g) return
+    const show = daylight.fireflies > 0.3
+    g.visible = show
+    if (!show) return
+    const t = s.clock.elapsedTime
+    const step = Math.min(dt, 0.1)
+    for (const b of flock) {
+      const a = t * b.sp * b.dir + b.ph
+      // A looping, wandering circle: erratic like a real bat, with sudden little dips
+      const rr = b.r + Math.sin(t * 0.7 * b.wob + b.ph) * 2
+      const x = b.cx + Math.cos(a) * rr, z = b.cz + Math.sin(a) * rr
+      const y = b.h + Math.sin(t * 1.3 * b.wob + b.ph) * 1.4 + Math.sin(t * 5 + b.ph) * 0.15
+      const vx = -Math.sin(a) * b.dir, vz = Math.cos(a) * b.dir
+      b.holder.position.set(x, y, z)
+      b.holder.rotation.set(Math.sin(t * 2.3 + b.ph) * 0.15, Math.atan2(vx, vz), Math.sin(t * 1.1 + b.ph) * 0.4 * b.dir)
+      b.mixer.update(step)
+    }
+  })
+  return <group ref={root} visible={false} />
+}
+useGLTF.preload(BAT_URL)
+
 export default function Fauna() {
-  return <Bats />
+  // (The simple drawn bats stand in until the real ones have loaded)
+  return <Suspense fallback={<Bats />}><RealBats /></Suspense>
 }

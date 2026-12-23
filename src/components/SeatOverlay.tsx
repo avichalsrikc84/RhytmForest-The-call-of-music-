@@ -25,6 +25,9 @@ export default function SeatOverlay() {
     if (!seated) return
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'Space' || e.repeat) return
+      // (Typing in your diary: a space is a space)
+      const a = document.activeElement
+      if (a instanceof HTMLTextAreaElement || a instanceof HTMLInputElement) return
       e.preventDefault()
       const s = useForestStore.getState()
       if (s.currentTrack) s.setIsPlaying(!s.isPlaying)
@@ -50,6 +53,7 @@ export default function SeatOverlay() {
         <div className={styles.keys}>
           <span><kbd>Space</kbd> {isPlaying ? 'pause' : 'play'}</span>
           {seat.id === 'log' && <span><kbd>K</kbd> craft</span>}
+          {seat.id === 'stool' && <span><kbd>Enter</kbd> write in your diary</span>}
           <span><kbd>E</kbd> stand up</span>
         </div>
       </div>

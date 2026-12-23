@@ -1,4 +1,5 @@
 import { useSurvival } from './survival'
+import { useMyDiary } from './myDiary'
 import { resetThings } from './forestThings'
 import { useGarden } from '../components/three/Homestead'
 import { useForestStore } from '../store/useForestStore'
@@ -82,12 +83,13 @@ export function newGame() {
   gameClock.day = 1; gameClock.hour = 7; gameClock.elapsed = 24 + 7; gameClock.awake = 0
   cabinDoor.want = false; cabinDoor.locked = false; cabinDoor.ajar = 0
   resume.track = null; resume.used = true; songQueue.seekTo = null
-  for (const k of ['rf.story.v1', 'rf.craft.v1', 'rf.gifts.v1', 'rf.pickups.v1', 'rf.places.v1', 'rf.challava.last.v1', 'rf.challava.tricks.v1']) {
+  for (const k of ['rf.story.v1', 'rf.craft.v1', 'rf.gifts.v1', 'rf.pickups.v1', 'rf.places.v1', 'rf.challava.last.v1', 'rf.challava.tricks.v1', 'rf.mydiary.v1']) {
     try { localStorage.removeItem(k) } catch { /* fine */ }
   }
   useStory.setState({ found: [], survived: 0, ended: false, reading: null, telling: null, ending: null })
   useCraft.setState({ bag: {}, owned: [], placed: {}, treats: 0, bundles: 0, wards: {}, blazeUntil: 0 })
   useGifts.setState({ items: [] })
+  useMyDiary.getState().reset()
   resetTrust()
   resetMind()
   // Six days, from the start: fresh needs, no kit, no clues

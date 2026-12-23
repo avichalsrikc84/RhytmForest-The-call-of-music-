@@ -17,7 +17,7 @@ import { useDoor, DOOR_REACH } from '../../world/door'
 import { nightSound } from './nightAudio'
 import { playFootstep } from './footsteps'
 import { useSettings } from '../../world/settings'
-import { decorColliders } from '../../world/crafting'
+import { decorColliders, useCraft } from '../../world/crafting'
 import { deepColliders } from '../../world/deepForest'
 import { placeColliders } from './DeepPlaces'
 import { pondPushOut, POND_XF } from '../../world/pondGround'
@@ -133,7 +133,11 @@ export default function PlayerController() {
       // Something to do here (fill your flask, feed the fire, search a trunk…)
       // (Checked again right now: you must still be in reach, and it must still be usable)
       const spot = useInteract.getState().near
-      if (!s.seated && spot && s.birdPhase === 'idle' && Math.hypot(playerPos.x - spot.x, playerPos.z - spot.z) <= spot.r + 0.3 && spot.label()) {
+      // (A seat right beside you wins over something further off: the stool by the hearth, say)
+      const seatHere = s.nearSeat ? SEATS.find((x) => x.id === s.seatId) : undefined
+      const seatCloser = !!seatHere && !!spot &&
+        Math.hypot(playerPos.x - seatHere.x, playerPos.z - seatHere.z) < Math.hypot(playerPos.x - spot.x, playerPos.z - spot.z)
+      if (!s.seated && spot && !seatCloser && s.birdPhase === 'idle' && Math.hypot(playerPos.x - spot.x, playerPos.z - spot.z) <= spot.r + 0.3 && spot.label()) {
         spot.act()
         useInteract.getState().set(null, null)
         return
@@ -500,6 +504,7 @@ export default function PlayerController() {
     if (!seated) {
       let bestD = Infinity
       for (const st of SEATS) {
+        if (st.needs && !Object.values(useCraft.getState().placed).includes(st.needs)) continue
         const d = Math.hypot(p.x - st.x, p.z - st.z)
         if (d < st.reach && d < bestD) { bestD = d; nearSeatId = st.id }
       }

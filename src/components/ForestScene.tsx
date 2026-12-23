@@ -35,6 +35,8 @@ import Meteors from './three/Meteors'
 import Fauna from './three/Fauna'
 import Critters from './three/Critters'
 import Undergrowth from './three/Undergrowth'
+import DiaryBook from './three/DiaryBook'
+import PlayerBody from './three/PlayerBody'
 import NestBirds from './three/NestBirds'
 import Props from './three/Props'
 import PhotoShot from './three/PhotoShot'
@@ -78,6 +80,8 @@ export default function ForestScene() {
           <PlayerController />
           <PlayerHand />
           <ForestErrorBoundary>
+            {/* You: a whole character (T to see yourself from behind) */}
+            <Suspense fallback={null}><PlayerBody /></Suspense>
             <ForestEnvironment />
             <Bird />
             <SongTrees />
@@ -122,6 +126,8 @@ export default function ForestScene() {
             <Suspense fallback={null}><Critters /></Suspense>
             {/* Real grass, bushes, moss, flowers, bark and roots on the forest floor */}
             <Suspense fallback={null}><Undergrowth /></Suspense>
+            {/* Your diary on the cabin table */}
+            <Suspense fallback={null}><DiaryBook /></Suspense>
             {/* Songbirds sitting in their nests in the trees */}
             <Suspense fallback={null}><NestBirds /></Suspense>
             {/* The wells (a bucket on a rope) and the bee hives (lid, honey, bees) */}

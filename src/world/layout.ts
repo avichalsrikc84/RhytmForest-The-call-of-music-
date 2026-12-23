@@ -102,7 +102,7 @@ export const CABIN_DOOR = { x: CABIN.x + CABIN.halfD, z: CABIN.z, z0: 2.22, z1: 
 export const DOOR_BLOCKERS: Collider[] = [2.42, 2.62, 2.82, 3.0].map((z) => ({ x: CABIN_DOOR.x, z, r: 0.2, pr: 0.18 }))
 
 // ── Seats ────────────────────────────────────────────────────────────────────
-export type SeatId = 'log' | 'rocker' | 'pond'
+export type SeatId = 'log' | 'rocker' | 'pond' | 'stool' | 'armchair'
 export interface Seat {
   id: SeatId
   x: number; z: number
@@ -113,6 +113,8 @@ export interface Seat {
   stand: { x: number; z: number }   // where you stand up
   prompt: string
   idle: string          // seated text when no song is playing
+  /** Only there once this crafted thing stands in the cabin (a decor id). */
+  needs?: string
 }
 
 /** Rocking chair on the porch, turned to face the campfire. */
@@ -145,6 +147,21 @@ export const SEATS: Seat[] = [
     yaw: POND_BENCH.yaw, pitch: -0.3, reach: 1.4,
     stand: { x: POND_BENCH_STAND.x, z: POND_BENCH_STAND.z },
     prompt: 'Sit by the pond', idle: 'The fish turn slow circles under the water…',
+  },
+  {
+    // The stool at the plank table under the front window, facing the table (and your diary on it)
+    id: 'stool', x: -5.74, z: 1.55, eye: CABIN_INNER_FLOOR + 1.12,
+    yaw: -Math.PI / 2, pitch: -0.42, reach: 0.95,
+    stand: { x: -5.95, z: 2.25 },
+    prompt: 'Sit at the table', idle: 'The lantern hisses softly. Your diary lies open in front of you.',
+  },
+  {
+    // The armchair you can craft for the fireside (crafting.ts SLOTS.fireside), turned toward the fire
+    id: 'armchair', x: -6.35, z: 1.97, eye: CABIN_INNER_FLOOR + 1.05,
+    yaw: 0.4, pitch: -0.14, reach: 1.0,
+    stand: { x: -5.85, z: 2.45 },
+    prompt: 'Sit in the armchair', idle: 'The fire pops and settles. It is warm here.',
+    needs: 'ArmChair_01',
   },
 ]
 

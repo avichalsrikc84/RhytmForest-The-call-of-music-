@@ -29,7 +29,8 @@ const CREDITS: [string, string[]][] = [
   ]],
   ['Everything else', [
     'Furniture, rocks, ferns, bark, ground, cabin and road textures, grass, bushes and wild flowers: Poly Haven (CC0)',
-  'Voice-over: Kokoro-82M text-to-speech by hexgrad (Apache 2.0)',
+  'Voice-over: Chatterbox by Resemble AI (MIT), Meera\'s voice from a Kokoro-82M sample (Apache 2.0)',
+  'Your character: Ready Player Me avatar and Mixamo motion capture (three.js examples)',
     'Vehicles, the well, the bee hive, the bees and the road props: free CC0 models from mint.gg',
     'The moon: a NASA Lunar Reconnaissance Orbiter photograph',
     'Forest sounds: recordings from Wikimedia Commons and others (credits in the app\'s audio folder)',

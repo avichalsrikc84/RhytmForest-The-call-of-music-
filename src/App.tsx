@@ -25,6 +25,8 @@ import { useEscape } from './components/three/Escape'
 import { ObjectivesPanel, InteractPrompt, Narration, ThreatWarning, HurtFlash, EscapeOverlay, ChalawaNear } from './components/SurvivalHUD'
 import { startStreaks } from './world/streaks'
 import { startVoice } from './world/voiceHooks'
+import { startDiary } from './world/myDiary'
+import MyDiary from './components/MyDiary'
 import Captions from './components/Captions'
 
 import { useForestStore } from './store/useForestStore'
@@ -42,7 +44,7 @@ function Forest() {
   // (The walk out at the end is a film: no UI)
   const photo = usePhoto((s) => s.on)
   const escaping = useEscape((s) => s.stage === 'walk' || s.stage === 'road')
-  useEffect(() => { startAutosave(); startStreaks(); startVoice() }, [])
+  useEffect(() => { startAutosave(); startStreaks(); startVoice(); startDiary() }, [])
   // Dark veil until every shader is compiled, then a slow fade into the forest
   const [sceneReady, setSceneReady] = useState(false)
   const [veilGone, setVeilGone] = useState(false)
@@ -96,6 +98,7 @@ function Forest() {
       <CraftPanel />
       <Narration />
       <EscapeOverlay />
+      <MyDiary />
       <Captions />
     </>
   )

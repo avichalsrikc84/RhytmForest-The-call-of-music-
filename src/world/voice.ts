@@ -5,7 +5,7 @@ import { useSettings } from './settings'
  * The voice-over. Every sentence of the game's text was recorded ahead of time
  * (Kokoro, a natural voice, by rf-tests/voicegen.mjs) into public/voice/.
  * A line is played a sentence at a time; a sentence with no recording (names,
- * numbers made up on the fly) is read by the computer's own voice instead.
+ * numbers made up on the fly) is only shown as a caption.
  *
  * Priorities: 3 the story (pages, narration, endings), 2 warnings and the
  * Challava's night, 1 everyday messages. Something more important cuts in;
@@ -45,17 +45,6 @@ function stopSound() {
   if (utter) { utter.onend = utter.onerror = null; utter = null; try { speechSynthesis.cancel() } catch { /* none */ } }
 }
 
-/** The computer's own voice, for a sentence nobody recorded: an English one, if it has one. */
-let sysVoice: SpeechSynthesisVoice | null | undefined
-function systemVoice() {
-  if (sysVoice !== undefined && sysVoice) return sysVoice
-  try {
-    const vs = speechSynthesis.getVoices().filter((v) => v.lang.startsWith('en'))
-    sysVoice = vs.find((v) => /aria|jenny|zira|natural/i.test(v.name)) ?? vs[0] ?? null
-  } catch { sysVoice = null }
-  return sysVoice
-}
-
 function playPart() {
   stopSound()
   const line = current
@@ -77,19 +66,10 @@ function playPart() {
     a.play().catch(next)
     return
   }
-  // No recording: the system voice (or, without one, just the caption for a moment)
-  try {
-    const u = new SpeechSynthesisUtterance(text)
-    const v = systemVoice()
-    if (v) u.voice = v
-    u.volume = Math.min(1, volume()); u.rate = 1.02
-    u.onend = () => window.setTimeout(next, 150)
-    u.onerror = next
-    utter = u
-    speechSynthesis.speak(u)
-  } catch {
-    window.setTimeout(next, 900 + text.length * 55)
-  }
+  // No recording (a name or a number made up on the fly): never a robot voice.
+  // The caption stays up for as long as it would take to say; otherwise on to the next sentence.
+  if (line.caption && captionsOn()) window.setTimeout(next, 900 + text.length * 55)
+  else next()
 }
 
 function finish() {

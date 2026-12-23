@@ -384,7 +384,7 @@ function omenCues() {
   spatialSound('howl', playerPos.x + Math.sin(a) * 90, 3, playerPos.z + Math.cos(a) * 90, { gain: 0.5, rate: 0.8 })
   window.setTimeout(() => spatialSound('crack', playerPos.x + Math.sin(a + 2) * 30, 1, playerPos.z + Math.cos(a + 2) * 30, { gain: 0.6 }), 4000)
   window.setTimeout(() => spatialSound('squeal', playerPos.x + Math.sin(a - 1.5) * 60, 1, playerPos.z + Math.cos(a - 1.5) * 60, { gain: 0.35, rate: 1.5 }), 9000)
-  useSongTrees.getState().showToast('The crickets have stopped. Far off, something screams, and every animal in the forest is running.')
+  useSongTrees.getState().showToast('The crickets have stopped. Far off, something screams, and every animal in the forest is running.', true)
 }
 const LAST_KEY = 'rf.challava.last.v1'
 
@@ -403,7 +403,7 @@ export function startNight() {
     fs.setIsPlaying(false)
     fs.setYoutubeId(null)
     cinematic.flinch = 1
-    useSongTrees.getState().showToast('The music dies mid-note. The silence after it is very loud.')
+    useSongTrees.getState().showToast('The music dies mid-note. The silence after it is very loud.', true)
   }
   D.stalkN = 0
   D.handleT = rnd(14, 22)

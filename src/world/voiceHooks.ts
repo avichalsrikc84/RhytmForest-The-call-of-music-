@@ -5,18 +5,21 @@ import { useNarration } from './narration'
 import { useStory, PAGES, ENDINGS } from './story'
 import { useThreat } from './threats'
 /**
- * Gives the game a voice: everything it tells you is read aloud as it appears.
- * Messages, the Challava's night, danger warnings, narration, Meera's diary
- * pages (in Meera's voice) and the endings.
+ * The narrator reads the story, not everything: Meera's diary pages (in her
+ * own voice), the day intros and the stories told on screen, the endings, the
+ * Challava's night, danger warnings, and a few moments that matter (a new
+ * place found, a day's work done, a new friend). Everyday messages (picking
+ * things up, hints) stay silent.
  */
 let started = false
 export function startVoice() {
   if (started) return
   started = true
 
-  // Everyday messages
+  // Only the messages marked to be read aloud
   useSongTrees.subscribe((s, p) => {
-    if (s.toast && s.toast !== p.toast) speak(s.toast.spoken ?? s.toast.text, { prio: 1 })
+    const t = s.toast
+    if (t && t !== p.toast && t.spoken) speak(t.spoken === true ? t.text : t.spoken, { prio: 1 })
   })
 
   // The Challava's night: what's happening, what to do
@@ -60,7 +63,7 @@ export function startVoice() {
   // Dev only: lets tests drive the voice-over
   if (import.meta.env.DEV) {
     (window as unknown as Record<string, unknown>).__rfVoice = {
-      toast: (t: string) => useSongTrees.getState().showToast(t),
+      toast: (t: string) => useSongTrees.getState().showToast(t, true),
       sound: (t: string) => soundCaption(t),
       page: (id: number) => useStory.getState().read(id),
       state: () => voiceState(),

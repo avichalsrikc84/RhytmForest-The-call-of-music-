@@ -458,7 +458,7 @@ let playerSpeed = 0
 /** Player's walking velocity (m/s), smoothed. Used to tell "walking toward me" from "passing by". */
 const playerVel = new THREE.Vector3()
 
-function say(text: string) { useSongTrees.getState().showToast(text) }
+function say(text: string, spoken?: string) { useSongTrees.getState().showToast(text, spoken) }
 const aOrAn = (word: string) => (/^[aeiou]/i.test(word) ? 'An' : 'A')
 
 // ── One animal ───────────────────────────────────────────────────────────────
@@ -994,7 +994,7 @@ function Animal({ cfg, url, index, leaveAt, onGone, rare }: AnimalProps) {
         useAnimals.getState().setHand('none')
         const level = addTrust(0.5)
         st.followUntil = Math.max(st.followUntil, t + 45)
-        if (level === TRUST_COMPANION) say(`${who} has become your friend`)
+        if (level === TRUST_COMPANION) say(`${who} has become your friend`, 'A new friend trusts you now.')
         else if (level > 0) say(`You and ${who} are closer. A new chapter of ${friend.name.startsWith('the ') ? 'its' : 'their'} story is in your journal.`)
       }
     }
@@ -1033,7 +1033,7 @@ function Animal({ cfg, url, index, leaveAt, onGone, rare }: AnimalProps) {
       }
       if (st.trust >= WARN_TRUST && !st.warned && nightEv.active) {
         st.warned = true
-        say(`${who} goes stiff, staring into the dark… then bolts for the trees. Something is coming.`)
+        say(`${who} goes stiff, staring into the dark… then bolts for the trees. Something is coming.`, 'Something is coming.')
       }
 
       if (st.mode === 'panic') {
